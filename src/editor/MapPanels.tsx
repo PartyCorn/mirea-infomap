@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Asset, Item, MarkerVariant } from '../core/types';
 import { Icon } from '../ui/Icon';
+import { IconPick } from '../ui/IconPick';
 import { parseFloor } from '../map/floors';
-import { defaultConnectors } from '../core/defaults';
-import { ICONS, PRESETS, type Preset } from '../map/markerIcons';
+import { PRESETS, type Preset } from '../map/markerIcons';
 import { floorLevel, floorOrder, floorTitle, placeDefs } from '../map/nav';
 import { addFloor, addItem, addPlace, align, askConfirm, defaultFrame, deleteFloor, deletePlace, moveFloor, patchPlace, replaceFloorSvg, setFloor, setGroupCfg, deleteAssets, distribute, duplicateItems, linkConnectors, patchItems, removeItems, reorder, replaceAsset, store, toggleGroup, uid, unlinkConnectors, useStore } from '../core/store';
 import { fileToAsset } from '../core/io';
@@ -12,35 +12,66 @@ import { round1 } from '../core/geometry';
 
 /* ---------- мелкие контролы ---------- */
 
-export function NumField({ label, value, onCommit, step = 1, min, max }: { label: string; value: number; onCommit: (v: number) => void; step?: number; min?: number; max?: number }) {
-  const [txt, setTxt] = useState(String(round1(value)));
+/**
+ * Пока поле в фокусе, его текст не перезаписывается новым значением. Если пользователь
+ * увёл курсор на другой объект, не дожидаясь Enter/blur, незакоммиченный текст должен
+ * уйти в тот объект, в котором его набирали, — поэтому у поля есть `owner`, а не только `value`.
+ */
+function useLiveField(owner: string, value: string, focused: { current: boolean }) {
+  const [txt, setTxt] = useState(value);
+  const pend = useRef<{ owner: string; base: string; v: string; flush: (v: string) => void } | null>(null);
+  useEffect(() => {
+    const p = pend.current;
+    if (p && p.owner !== owner) {
+      pend.current = null;
+      if (p.v !== p.base) p.flush(p.v);
+      setTxt(value);
+      return;
+    }
+    if (!focused.current) { pend.current = null; setTxt(value); }
+  }, [owner, value, focused]);
+  const type = (v: string, flush: (v: string) => void) => { setTxt(v); pend.current = { owner, base: value, v, flush }; };
+  /** незакоммиченный текст, если он принадлежит текущему объекту */
+  const take = (): { v: string; flush: (v: string) => void } | null => {
+    const p = pend.current;
+    pend.current = null;
+    return p && p.owner === owner && p.v !== p.base ? p : null;
+  };
+  return { txt, setTxt, type, take };
+}
+
+export function NumField({ label, value, owner, onCommit, step = 1, min, max }: { label: string; value: number; owner: string; onCommit: (v: number) => void; step?: number; min?: number; max?: number }) {
   const focused = useRef(false);
-  useEffect(() => { if (!focused.current) setTxt(String(round1(value))); }, [value]);
-  const commit = () => {
-    focused.current = false;
+  const f = useLiveField(owner, String(round1(value)), focused);
+  const parse = (txt: string) => {
     let v = parseFloat(txt.replace(',', '.'));
-    if (!Number.isFinite(v)) { setTxt(String(round1(value))); return; }
+    if (!Number.isFinite(v)) return null;
     if (min !== undefined) v = Math.max(min, v);
     if (max !== undefined) v = Math.min(max, v);
-    if (v !== value) onCommit(v);
-    setTxt(String(round1(v)));
+    return v;
+  };
+  const flush = (raw: string) => { const v = parse(raw); if (v !== null && v !== value) onCommit(v); };
+  const commit = () => {
+    focused.current = false;
+    const p = f.take();
+    if (p) p.flush(p.v);
+    else f.setTxt(String(round1(parse(f.txt) ?? value)));
   };
   return (
     <label className="field">
       <span>{label}</span>
-      <input inputMode="decimal" value={txt} step={step} onFocus={(e) => { focused.current = true; e.currentTarget.select(); }} onChange={(e) => setTxt(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+      <input inputMode="decimal" value={f.txt} step={step} onFocus={(e) => { focused.current = true; e.currentTarget.select(); }} onChange={(e) => f.type(e.target.value, flush)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
     </label>
   );
 }
 
-function TextField({ label, value, onCommit }: { label: string; value: string; onCommit: (v: string) => void }) {
-  const [txt, setTxt] = useState(value);
+function TextField({ label, value, owner, onCommit }: { label: string; value: string; owner: string; onCommit: (v: string) => void }) {
   const focused = useRef(false);
-  useEffect(() => { if (!focused.current) setTxt(value); }, [value]);
+  const f = useLiveField(owner, value, focused);
   return (
     <label className="field wide">
       <span>{label}</span>
-      <input value={txt} onFocus={() => (focused.current = true)} onChange={(e) => setTxt(e.target.value)} onBlur={() => { focused.current = false; if (txt !== value) onCommit(txt); }} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+      <input value={f.txt} onFocus={() => (focused.current = true)} onChange={(e) => f.type(e.target.value, onCommit)} onBlur={() => { focused.current = false; const p = f.take(); if (p) p.flush(p.v); }} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
     </label>
   );
 }
@@ -92,7 +123,7 @@ export function addText() {
   addItem({ ...newBase(), type: 'text', name: 'Текст', w: size * 6, h: size * 1.4, text: { value: 'Надпись', size, color: '#1f2d3d', weight: 600 } });
 }
 
-let frameDefault = localStorage.getItem('dod.frame') === '1';
+let frameDefault = localStorage.getItem('dod.frame') !== '0';
 export const getFrameDefault = () => frameDefault;
 export const setFrameDefault = (v: boolean) => { frameDefault = v; localStorage.setItem('dod.frame', v ? '1' : '0'); };
 
@@ -156,8 +187,8 @@ function PresetTile({ p }: { p: Preset }) {
   const blue = p.shape !== 'outline';
   return (
     <button className="btn tile" onClick={() => addPreset(p)}>
-      <span className={'pswatch ' + p.shape}>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke={blue ? '#fff' : '#4d535c'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{(ICONS[p.icon] || []).map((d, i) => <path key={i} d={d} />)}</svg>
+      <span className={'pswatch ' + p.shape} style={{ color: blue ? '#fff' : '#4d535c' }}>
+        <Icon name={p.icon} size={24} />
       </span>
       <span className="tile-title">{p.title}</span>
     </button>
@@ -257,17 +288,10 @@ function NavTab() {
   const unlinked = conns.filter((i) => !i.nav!.links.length).length;
   const project = useStore((s) => s.project);
   const byFloor = floorOrder(project).map((id) => ({ f: { id, title: floorTitle(id) }, list: conns.filter((c) => c.floorId === id) })).filter((g) => g.list.length).reverse();
-  const addDefaults = () => {
-    const have = new Set(store.state.project.items.map((i) => i.id));
-    const add = defaultConnectors().filter((d) => !have.has(d.id));
-    if (!add.length) { store.toast('Пробные лестницы уже на карте'); return; }
-    store.commit((p) => ({ ...p, items: [...p.items, ...add] }));
-  };
   return (
     <>
       <h3>Переходы между этажами</h3>
       <button className="btn primary block" onClick={() => addPreset(PRESETS.find((p) => p.key === 'stairs')!)}><Icon name="plus" />Добавить лестницу на этот этаж</button>
-      <button className="btn block" onClick={addDefaults}>Вернуть пробные лестницы</button>
       {unlinked > 0 && <p className="warn">Без связи: {unlinked}. Такие лестницы маршрут не использует.</p>}
       {byFloor.map(({ f, list }) => (
         <div key={f.id}>
@@ -291,23 +315,34 @@ function NavTab() {
 
 function LayersTab() {
   const floorId = useStore((s) => s.floorId);
+  const project = useStore((s) => s.project);
   const items = useStore((s) => s.project.items);
   const selection = useStore((s) => s.selection);
-  const list = items.filter((i) => i.floorId === floorId).reverse();
-  if (!list.length) return <p className="muted">На этом этаже пока нет объектов.</p>;
-  return (
-    <ul className="list layers">
-      {list.map((it) => (
-        <li key={it.id} className={selection.includes(it.id) ? 'sel' : ''}>
-          <button className="name" onClick={() => { store.set({ selection: [it.id] }); viewApi.focus(it.id); }}>
-            <Icon name={it.type === 'image' ? 'image' : it.type === 'text' ? 'text' : 'pin'} size={18} /><span>{it.name}</span>
-          </button>
-          <button className="mini" aria-label="Показать/скрыть" onClick={() => patchItems([it.id], { hidden: !it.hidden })}><Icon name={it.hidden ? 'eyeoff' : 'eye'} size={18} /></button>
-          <button className="mini" aria-label="Заблокировать" onClick={() => patchItems([it.id], { locked: !it.locked })}><Icon name={it.locked ? 'lock' : 'unlock'} size={18} /></button>
-        </li>
-      ))}
-    </ul>
+  const all = floorId === 'all';
+  const list = items.filter((i) => all || i.floorId === floorId);
+  if (!list.length) return <p className="muted">Здесь пока нет объектов.</p>;
+  const row = (it: Item) => (
+    <li key={it.id} className={selection.includes(it.id) ? 'sel' : ''}>
+      <button className="name" onClick={() => { if (all) store.set({ floorId: it.floorId }); store.set({ selection: [it.id] }); viewApi.focus(it.id); }}>
+        <Icon name={it.type === 'image' ? 'image' : it.type === 'text' ? 'text' : 'pin'} size={18} /><span>{it.name}</span>
+      </button>
+      <button className="mini" aria-label="Показать/скрыть" onClick={() => patchItems([it.id], { hidden: !it.hidden })}><Icon name={it.hidden ? 'eyeoff' : 'eye'} size={18} /></button>
+      <button className="mini" aria-label="Заблокировать" onClick={() => patchItems([it.id], { locked: !it.locked })}><Icon name={it.locked ? 'lock' : 'unlock'} size={18} /></button>
+    </li>
   );
+  if (all) {
+    const order = floorOrder(project).slice().reverse();
+    return (
+      <>
+        {order.map((fid) => {
+          const g = list.filter((i) => i.floorId === fid);
+          if (!g.length) return null;
+          return <div key={fid}><h4>{floorTitle(fid)}</h4><ul className="list layers">{g.map(row)}</ul></div>;
+        })}
+      </>
+    );
+  }
+  return <ul className="list layers">{list.slice().reverse().map(row)}</ul>;
 }
 
 /* ---------- правая панель: свойства ---------- */
@@ -346,21 +381,21 @@ export function Inspector() {
   return (
     <aside className="panel right">
       <h3>Свойства</h3>
-      <TextField label="Название" value={it.name} onCommit={(v) => set({ name: v })} />
+      <TextField label="Название" owner={it.id} value={it.name} onCommit={(v) => set({ name: v })} />
       <div className="fields">
-        <NumField label="X" value={it.x} onCommit={(v) => set({ x: v })} />
-        <NumField label="Y" value={it.y} onCommit={(v) => set({ y: v })} />
-        <NumField label="Ширина" value={it.w} min={4} onCommit={(v) => set({ w: v })} />
-        <NumField label="Высота" value={it.h} min={4} onCommit={(v) => set({ h: v })} />
-        <NumField label="Поворот °" value={it.rot} onCommit={(v) => set({ rot: v })} />
-        <NumField label="Прозрачн. %" value={it.opacity * 100} min={0} max={100} onCommit={(v) => set({ opacity: v / 100 })} />
+        <NumField label="X" owner={it.id} value={it.x} onCommit={(v) => set({ x: v })} />
+        <NumField label="Y" owner={it.id} value={it.y} onCommit={(v) => set({ y: v })} />
+        <NumField label="Ширина" owner={it.id} value={it.w} min={4} onCommit={(v) => set({ w: v })} />
+        <NumField label="Высота" owner={it.id} value={it.h} min={4} onCommit={(v) => set({ h: v })} />
+        <NumField label="Поворот °" owner={it.id} value={it.rot} onCommit={(v) => set({ rot: v })} />
+        <NumField label="Прозрачн. %" owner={it.id} value={it.opacity * 100} min={0} max={100} onCommit={(v) => set({ opacity: v / 100 })} />
       </div>
       <label className="range"><span>Прозрачность</span><input type="range" min={0} max={100} value={Math.round(it.opacity * 100)} onChange={(e) => patchItems([it.id], { opacity: +e.target.value / 100 }, true)} onPointerDown={() => store.beginGesture()} onPointerUp={() => store.endGesture()} /></label>
 
       {it.type === 'marker' && it.marker && (
         <>
           <h4>Метка</h4>
-          {(it.marker.variant === 'room' || it.marker.variant === 'badge' || it.marker.variant === 'meet' || it.marker.variant === 'pill') && <TextField label="Подпись" value={it.marker.label} onCommit={(v) => set({ marker: { ...it.marker!, label: v } })} />}
+          {(it.marker.variant === 'room' || it.marker.variant === 'badge' || it.marker.variant === 'meet' || it.marker.variant === 'pill') && <TextField label="Подпись" owner={it.id} value={it.marker.label} onCommit={(v) => set({ marker: { ...it.marker!, label: v } })} />}
           <label className="field wide"><span>Цвет</span><input type="color" value={it.marker.color} onChange={(e) => set({ marker: { ...it.marker!, color: e.target.value } })} /></label>
           {(it.marker.variant === 'room' || it.marker.variant === 'badge' || it.marker.variant === 'dot') && (
             <div className="seg">
@@ -374,6 +409,14 @@ export function Inspector() {
               {([['square', 'Заливка'], ['outline', 'Контур']] as const).map(([v, t]) => <button key={v} className={(it.marker!.shape || 'square') === v ? 'on' : ''} onClick={() => set({ marker: { ...it.marker!, shape: v } })}>{t}</button>)}
             </div>
           )}
+          {((it.marker.variant === 'pill') || (it.marker.variant === 'icon' && (it.marker.shape || 'square') === 'square')) && (
+            <label className="range">
+              <span>Скругление углов</span>
+              <input type="range" min={0} max={50} value={Math.round((it.marker!.radius ?? (it.marker!.variant === 'pill' ? 0.5 : 0.2)) * 100)}
+                onChange={(e) => patchItems([it.id], { marker: { ...it.marker!, radius: +e.target.value / 100 } }, true)}
+                onPointerDown={() => store.beginGesture()} onPointerUp={() => store.endGesture()} />
+            </label>
+          )}
           {it.marker.variant === 'icon' && (
             <>
               <div className="seg">
@@ -382,13 +425,7 @@ export function Inspector() {
                 ))}
               </div>
               <h4>Значок</h4>
-              <div className="icon-grid">
-                {Object.keys(ICONS).map((k) => (
-                  <button key={k} className={it.marker!.icon === k ? 'on' : ''} onClick={() => set({ marker: { ...it.marker!, icon: k } })} aria-label={k}>
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{ICONS[k].map((d, i) => <path key={i} d={d} />)}</svg>
-                  </button>
-                ))}
-              </div>
+              <IconPick value={it.marker!.icon || 'stairs'} reset="stairs" onChange={(v) => set({ marker: { ...it.marker!, icon: v } })} />
             </>
           )}
           <NavSection item={it} />
@@ -399,9 +436,9 @@ export function Inspector() {
       {it.type === 'text' && it.text && (
         <>
           <h4>Текст</h4>
-          <TextField label="Содержимое" value={it.text.value} onCommit={(v) => set({ text: { ...it.text!, value: v }, w: Math.max(it.w, it.text!.size * v.length * 0.62) })} />
+          <TextField label="Содержимое" owner={it.id} value={it.text.value} onCommit={(v) => set({ text: { ...it.text!, value: v }, w: Math.max(it.w, it.text!.size * v.length * 0.62) })} />
           <div className="fields">
-            <NumField label="Размер" value={it.text.size} min={4} onCommit={(v) => set({ text: { ...it.text!, size: v }, h: v * 1.4, w: v * Math.max(2, it.text!.value.length * 0.62) })} />
+            <NumField label="Размер" owner={it.id} value={it.text.size} min={4} onCommit={(v) => set({ text: { ...it.text!, size: v }, h: v * 1.4, w: v * Math.max(2, it.text!.value.length * 0.62) })} />
             <label className="field"><span>Цвет</span><input type="color" value={it.text.color} onChange={(e) => set({ text: { ...it.text!, color: e.target.value } })} /></label>
           </div>
           <div className="seg">
@@ -440,7 +477,7 @@ function LinkSection({ item }: { item: Item }) {
   return (
     <>
       <h4>Связи</h4>
-      <TextField label="Зона (например: правое крыло)" value={item.zone ?? ''} onCommit={(v) => patchItems([item.id], { zone: v || undefined })} />
+      <TextField label="Зона (например: правое крыло)" owner={item.id} value={item.zone ?? ''} onCommit={(v) => patchItems([item.id], { zone: v || undefined })} />
       <label className="field wide"><span>Тег быстрой кнопки</span>
         <select value={item.tag ?? ''} onChange={(e) => patchItems([item.id], { tag: e.target.value || undefined })}>
           {TAGS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
@@ -477,8 +514,8 @@ function FrameSection({ item }: { item: Item }) {
       {fr?.on && (
         <>
           <div className="fields">
-            <NumField label="Скругление %" value={fr.radius * 100} min={0} max={50} onCommit={(v) => set({ radius: v / 100 })} />
-            <NumField label="Отступ %" value={fr.padding * 100} min={0} max={40} onCommit={(v) => set({ padding: v / 100 })} />
+            <NumField label="Скругление %" owner={item.id} value={fr.radius * 100} min={0} max={50} onCommit={(v) => set({ radius: v / 100 })} />
+            <NumField label="Отступ %" owner={item.id} value={fr.padding * 100} min={0} max={40} onCommit={(v) => set({ padding: v / 100 })} />
             <label className="field"><span>Фон</span><input type="color" value={fr.fill} onChange={(e) => set({ fill: e.target.value })} /></label>
             <label className="field"><span>Линия</span><input type="color" value={fr.stroke} onChange={(e) => set({ stroke: e.target.value })} /></label>
           </div>
@@ -589,10 +626,13 @@ function FloorsTab() {
         {order.slice().reverse().map((id) => {
           const fs = project.floors[id];
           return (
-            <li key={id} className={id === cur ? 'sel' : ''}>
+            <li key={id} className={(id === cur ? 'sel' : '') + (fs.hidden ? ' off' : '')}>
               <button className="name" onClick={() => store.set({ floorId: id })}><Icon name="layers" size={18} /><span>{fs.title}</span></button>
-              <button className="mini" aria-label="Выше" onClick={() => moveFloor(id, 1)}><Icon name="up" size={16} /></button>
-              <button className="mini" aria-label="Ниже" onClick={() => moveFloor(id, -1)}><Icon name="down" size={16} /></button>
+              <button className="mini" aria-label={fs.hidden ? 'Показать этаж' : 'Скрыть этаж'} title={fs.hidden ? 'Показать этаж' : 'Скрыть этаж'} onClick={() => { if (!fs.hidden && floorId === id) store.set({ floorId: 'all' }); setFloor(id, { hidden: !fs.hidden }); }}><Icon name={fs.hidden ? 'eyeoff' : 'eye'} size={16} /></button>
+              <span className="mini-pair">
+                <button className="mini" aria-label="Выше" title="Поднять этаж" onClick={() => moveFloor(id, 1)}><Icon name="up" size={16} /></button>
+                <button className="mini" aria-label="Ниже" title="Опустить этаж" onClick={() => moveFloor(id, -1)}><Icon name="down" size={16} /></button>
+              </span>
               <button className="mini" aria-label="Удалить этаж" disabled={order.length <= 1} onClick={() => askConfirm({ title: `Удалить «${fs.title}»?`, text: 'Подложка и все объекты на этом этаже будут удалены. Можно отменить кнопкой «Отменить».', ok: 'Удалить', run: () => deleteFloor(id) })}><Icon name="trash" size={16} /></button>
             </li>
           );
@@ -629,19 +669,19 @@ function FloorConfig({ floorId, onReplace }: { floorId: string; onReplace: () =>
   const userPlaces = fs.places ?? [];
   return (
     <div className="cfg">
-      <TextField label="Название этажа" value={fs.title ?? ''} onCommit={(v) => setFloor(floorId, { title: v })} />
+      <TextField label="Название этажа" owner={floorId} value={fs.title ?? ''} onCommit={(v) => setFloor(floorId, { title: v })} />
       <div className="fields">
-        <NumField label="Уровень (−1, 1, 2…)" value={fs.level ?? 0} onCommit={(v) => setFloor(floorId, { level: Math.round(v) })} />
-        <TextField label="Подпись на кнопке" value={fs.short ?? ''} onCommit={(v) => setFloor(floorId, { short: v || undefined })} />
-        <NumField label="Сдвиг X (все этажи)" value={fs.ox ?? 0} onCommit={(v) => setFloor(floorId, { ox: v })} />
-        <NumField label="Сдвиг Y (все этажи)" value={fs.oy ?? 0} onCommit={(v) => setFloor(floorId, { oy: v })} />
+        <NumField label="Уровень (−1, 1, 2…)" owner={floorId} value={fs.level ?? 0} onCommit={(v) => setFloor(floorId, { level: Math.round(v) })} />
+        <TextField label="Подпись на кнопке" owner={floorId} value={fs.short ?? ''} onCommit={(v) => setFloor(floorId, { short: v || undefined })} />
+        <NumField label="Сдвиг X (все этажи)" owner={floorId} value={fs.ox ?? 0} onCommit={(v) => setFloor(floorId, { ox: v })} />
+        <NumField label="Сдвиг Y (все этажи)" owner={floorId} value={fs.oy ?? 0} onCommit={(v) => setFloor(floorId, { oy: v })} />
       </div>
       <button className="btn block" onClick={onReplace}><Icon name="upload" />Заменить файл подложки</button>
 
       <h4>Группы SVG</h4>
       {parsed.groups.map((g) => (
         <div key={g.id} className="grp-cfg">
-          <TextField label={g.id || '(без id)'} value={g.title} onCommit={(v) => setGroupCfg(floorId, g.id, { title: v })} />
+          <TextField label={g.id || '(без id)'} owner={floorId + ':' + g.id} value={g.title} onCommit={(v) => setGroupCfg(floorId, g.id, { title: v })} />
           {(g.role === 'base' || g.role === 'block') && <label className="check compact"><input type="checkbox" checked={g.walk} onChange={(e) => setGroupCfg(floorId, g.id, { walk: e.target.checked })} />Проходимая по заливке</label>}
           <div className="two">
             <select value={g.role} onChange={(e) => setGroupCfg(floorId, g.id, { role: e.target.value as never })}>
@@ -661,11 +701,11 @@ function FloorConfig({ floorId, onReplace }: { floorId: string; onReplace: () =>
       {placeDefs(project, floorId).filter((p) => !userPlaces.some((u) => u.id === p.id)).map((p) => <div key={p.id} className="place-ro"><b>{p.title}</b><span>из SVG</span></div>)}
       {userPlaces.map((p) => (
         <div key={p.id} className="place-row">
-          <TextField label="Название" value={p.title} onCommit={(v) => patchPlace(floorId, p.id, { title: v })} />
+          <TextField label="Название" owner={floorId + ':' + p.id} value={p.title} onCommit={(v) => patchPlace(floorId, p.id, { title: v })} />
           <div className="fields">
-            <NumField label="X" value={p.x} onCommit={(v) => patchPlace(floorId, p.id, { x: v })} />
-            <NumField label="Y" value={p.y} onCommit={(v) => patchPlace(floorId, p.id, { y: v })} />
-            <NumField label="Радиус" value={p.r} min={5} onCommit={(v) => patchPlace(floorId, p.id, { r: v })} />
+            <NumField label="X" owner={floorId + ':' + p.id} value={p.x} onCommit={(v) => patchPlace(floorId, p.id, { x: v })} />
+            <NumField label="Y" owner={floorId + ':' + p.id} value={p.y} onCommit={(v) => patchPlace(floorId, p.id, { y: v })} />
+            <NumField label="Радиус" owner={floorId + ':' + p.id} value={p.r} min={5} onCommit={(v) => patchPlace(floorId, p.id, { r: v })} />
             <label className="field"><span>Блок</span>
               <select value={p.group ?? ''} onChange={(e) => patchPlace(floorId, p.id, { group: e.target.value || undefined })}>
                 <option value="">всегда</option>

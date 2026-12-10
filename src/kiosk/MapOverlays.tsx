@@ -1,20 +1,35 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { store, useStore } from '../core/store';
 import { viewApi } from '../map/MapCanvas';
 import { floorTitle, isPoint, pointFromItem, pointTitle, type NavPoint, type Route } from '../map/nav';
 import { focusRoute } from '../map/routing';
 import { eventsAt, useEvents } from '../core/schedule';
-import { clearRoute, herePoint, quickGo, routeFrom, routeTo } from './actions';
+import { clearRoute, herePoint, quickGo, quickGoIcon, routeFrom, routeTo } from './actions';
+
+/** подвиды туалетов: по тапу раскрываются отдельные кнопки */
+const WC_SUBS: Array<[string, string]> = [['wcMan', 'Мужской'], ['wcWoman', 'Женский'], ['wcPair', 'Унисекс']];
 
 export function QuickChips() {
   const quick = useStore((s) => s.project.quick);
   const route = useStore((s) => s.nav.route);
+  const [wcOpen, setWcOpen] = useState(false);
   return (
     <div className="k-quick" role="toolbar" aria-label="Быстрый поиск">
       {quick.map((q) => {
         const on = !!route && route.to.title.toLowerCase().includes(q.match.toLowerCase());
-        return <button key={q.id} className={on ? 'on' : ''} onClick={() => quickGo(q)}><Icon name={q.icon} size={20} />{q.label}</button>;
+        const isWc = q.match === 'wc';
+        if (!isWc) return <button key={q.id} className={on ? 'on' : ''} onClick={() => quickGo(q)}><Icon name={q.icon} size={20} />{q.label}</button>;
+        return (
+          <span key={q.id} className="k-quick-set">
+            <button className={on ? 'on' : ''} aria-expanded={wcOpen} onClick={() => setWcOpen(!wcOpen)}><Icon name={q.icon} size={20} />{q.label}<Icon name={wcOpen ? 'up' : 'down'} size={14} /></button>
+            {wcOpen && (
+              <span className="k-quick-subs">
+                {WC_SUBS.map(([icon, label]) => <button key={icon} onClick={() => { setWcOpen(false); quickGoIcon(icon, label); }}><Icon name={icon} size={18} />{label}</button>)}
+              </span>
+            )}
+          </span>
+        );
       })}
     </div>
   );
@@ -24,18 +39,19 @@ export function FloorSwitch() {
   const floorId = useStore((s) => s.floorId);
   const order = useStore((s) => s.project.floorOrder) ?? [];
   const floors = useStore((s) => s.project.floors);
+  const shown = order.filter((id) => !floors[id]?.hidden);
   const shortOf = (id: string) => floors[id]?.short || (floors[id]?.title ?? id).match(/[−-]?\d+/)?.[0] || id;
   return (
     <div className="k-side">
       <div className="k-floors" role="tablist" aria-label="Этажи">
         <small>ЭТАЖ</small>
-        {[...order].reverse().map((id) => <button key={id} role="tab" aria-selected={id === floorId} className={id === floorId ? 'on' : ''} onClick={() => store.set({ floorId: id })}>{shortOf(id)}</button>)}
-        {order.length > 1 && <button role="tab" aria-selected={floorId === 'all'} className={'all' + (floorId === 'all' ? ' on' : '')} onClick={() => store.set({ floorId: 'all' })}>Все</button>}
+        {[...shown].reverse().map((id) => <button key={id} role="tab" aria-selected={id === floorId} className={id === floorId ? 'on' : ''} onClick={() => store.set({ floorId: id })}>{shortOf(id)}</button>)}
+        {shown.length > 1 && <button role="tab" aria-selected={floorId === 'all'} className={'all' + (floorId === 'all' ? ' on' : '')} onClick={() => store.set({ floorId: 'all' })}>Все</button>}
       </div>
       <div className="k-zoom">
-        <button aria-label="К моему положению" onClick={() => { const h = herePoint(); if (h && store.state.floorId !== 'all') store.set({ floorId: h.floorId }); viewApi.fit(); }}><Icon name="locate" size={26} /></button>
-        <button aria-label="Приблизить" onClick={() => viewApi.zoom(1.5)}><Icon name="plus" size={26} /></button>
-        <button aria-label="Отдалить" onClick={() => viewApi.zoom(1 / 1.5)}><Icon name="minus" size={26} /></button>
+        <button aria-label="К моему положению" onClick={() => { const h = herePoint(); if (h && store.state.floorId !== 'all') store.set({ floorId: h.floorId }); viewApi.fit(); }}><Icon name="locate" size={22} /></button>
+        <button aria-label="Приблизить" onClick={() => viewApi.zoom(1.5)}><Icon name="plus" size={22} /></button>
+        <button aria-label="Отдалить" onClick={() => viewApi.zoom(1 / 1.5)}><Icon name="minus" size={22} /></button>
       </div>
     </div>
   );

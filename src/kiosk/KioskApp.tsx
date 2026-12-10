@@ -14,10 +14,20 @@ import { fmtMin, useClock } from '../core/time';
 function BottomBar() {
   const links = useStore((s) => s.project.links);
   const reg = useStore((s) => s.project.registration);
+  const [open, setOpen] = useState(false);
   return (
     <div className="k-bottom">
-      <div className="k-links">
-        {links.map((l) => <button key={l.id} onClick={() => store.openModal({ type: 'qr', title: l.label, url: l.url })}><Icon name={l.icon} size={20} />{l.label}</button>)}
+      <div className={'k-links' + (open ? ' open' : '')}>
+        {links.map((l) => (
+          <button key={l.id} onClick={() => store.openModal({ type: 'qr', title: l.label, url: l.url })}>
+            <Icon name={l.icon} size={20} /><span className="k-lname"><i>{l.label}</i></span>
+          </button>
+        ))}
+        {links.length > 1 && (
+          <button className="k-toggle" aria-label={open ? 'Скрыть названия' : 'Показать названия'} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <Icon name="down" size={18} />
+          </button>
+        )}
       </div>
       <button className="k-register" onClick={() => store.openModal({ type: 'registration' })}><Icon name="qr" size={22} />{reg.title}</button>
     </div>

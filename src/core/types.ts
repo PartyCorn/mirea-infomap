@@ -25,7 +25,8 @@ export interface Item {
   locked: boolean;
   hidden: boolean;
   assetId?: string;
-  marker?: { variant: MarkerVariant; label: string; color: string; icon?: string; shape?: IconShape };
+  /** `radius` — скругление углов прямоугольных меток, доля от меньшей стороны (0…0.5) */
+  marker?: { variant: MarkerVariant; label: string; color: string; icon?: string; shape?: IconShape; radius?: number };
   /** крыло / зона для подписи «1 этаж, правое крыло» */
   zone?: string;
   /** тег для быстрых кнопок («wc», «stairs», «canteen») */
@@ -72,6 +73,10 @@ export interface FloorState {
   rev?: number;
   /** загружена пользователем — не обновляется автоматически */
   custom?: boolean;
+  /** этаж не показывается (кнопка «глаз» в списке этажей) */
+  hidden?: boolean;
+  /** подпись этажа на общей карте: положение и угол задаются вручную */
+  label?: { x: number; y: number; rot: number };
 }
 
 export interface Project {
@@ -113,7 +118,6 @@ export interface HerePoint { floorId: string; x: number; y: number; title: strin
 export interface EventInfo {
   title: string;
   subtitle: string;
-  tag: string;
   /** YYYY-MM-DD */
   date: string;
   start: string;

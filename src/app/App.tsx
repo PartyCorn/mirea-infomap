@@ -49,7 +49,7 @@ export function App() {
         <div className="modal-back" onClick={() => store.set({ confirm: null })}>
           <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3>{confirm.title}</h3><p>{confirm.text}</p>
-            <div className="modal-actions"><button className="btn" onClick={() => store.set({ confirm: null })}>Отмена</button><button className="btn primary" onClick={() => { const run = confirm.run; store.set({ confirm: null }); run(); }}>{confirm.ok}</button></div>
+            <div className="modal-actions"><button className="btn" onClick={() => store.set({ confirm: null })}>Отмена</button><button className={'btn primary' + (/удал/i.test(confirm.ok) ? ' danger' : '')} onClick={() => { const run = confirm.run; store.set({ confirm: null }); run(); }}>{confirm.ok}</button></div>
           </div>
         </div>
       )}

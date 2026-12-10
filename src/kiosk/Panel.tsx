@@ -3,8 +3,9 @@ import { Icon } from '../ui/Icon';
 import { SearchBox } from '../ui/SearchBox';
 import { store, useStore, type PanelTab } from '../core/store';
 import { filterTabs, isActual, useEvents, type EventView } from '../core/schedule';
-import { pointTitle } from '../map/nav';
-import { openEvent, openPartner, routeToEvent, showPoint, showRooms, routeTo } from './actions';
+import { floorTitle, pointTitle } from '../map/nav';
+import { openEvent, openPartner, routeToEvent, showPoint, routeTo } from './actions';
+import { Logo as HeaderLogo } from './Header';
 import type { Partner } from '../core/types';
 
 const TABS: Array<{ id: PanelTab; label: string; icon: string }> = [
@@ -44,11 +45,11 @@ function EventRow({ e, selected }: { e: EventView; selected: boolean }) {
   return (
     <button className={'k-ev ' + badgeKind(e) + (selected ? ' sel' : '')} onClick={() => openEvent(e.ev.id)}>
       <div className="k-ev-top">
-        <span className="k-ev-time">{e.ev.start}–{e.ev.end}{placeCode(e) && ` • ${placeCode(e)}`}</span>
+        <span className="k-ev-time">{e.ev.start}–{e.ev.end}</span>
         <span className={'k-badge ' + badgeKind(e)}>{e.badge}</span>
       </div>
       <h3>{e.cat && e.cat.id !== 'presentation' && e.cat.id !== 'masterclass' && e.ev.title[0] !== '«' ? `«${e.ev.title}»` : e.ev.title}</h3>
-      <p>{e.where}{e.ev.status === 'moved' && e.ev.movedFrom ? ` (из ${e.ev.movedFrom})` : ''}</p>
+      <p>{e.ev.status === 'moved' ? '→ ' : ''}{[placeCode(e), e.where].filter(Boolean).join(' · ') || 'место не указано'}{e.ev.status === 'moved' && e.ev.movedFrom ? ` (было ${e.ev.movedFrom})` : ''}</p>
     </button>
   );
 }
@@ -127,18 +128,20 @@ function DirectionsTab() {
         <h2>Образовательные программы</h2>
         {dir.groups.map((g) => (
           <section key={g.id} className="k-group">
-            <div className="k-group-head"><h4>{g.title}</h4>{g.roomIds.length > 0 && <button onClick={() => showRooms(g.roomIds)}><Icon name="pin" size={18} />На карте</button>}</div>
+            <div className="k-group-head"><h4>{g.title}</h4></div>
             <div className="k-programs">{g.programs.map((p) => <button key={p} onClick={() => pick(p)}>{p}</button>)}</div>
           </section>
         ))}
         {dir.institutes.length > 0 && <h2 className="gap">Учебные подразделения</h2>}
-        <div className="k-institutes">
+        <ul className="k-inst-list">
           {dir.institutes.map((i) => (
-            <button key={i.id} disabled={!i.url} onClick={() => i.url && store.openModal({ type: 'qr', title: i.title, url: i.url })}>
-              <span style={{ background: i.color }}>{i.abbr}</span><b>{i.title}</b>{i.url && <Icon name="qr" size={20} />}
-            </button>
+            <li key={i.id}>
+              <span className="k-abbr" style={{ background: i.color }}>{i.abbr}</span>
+              <b>{i.title}</b>
+              {i.url && <button aria-label={`QR: ${i.title}`} onClick={() => store.openModal({ type: 'qr', title: i.title, url: i.url! })}><Icon name="qr" size={20} /></button>}
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </div>
   );
@@ -148,8 +151,8 @@ function DirectionsTab() {
 
 function Logo({ p, size = 48 }: { p: Partner; size?: number }) {
   const asset = useStore((s) => (p.assetId ? s.project.assets[p.assetId] : undefined));
-  if (asset) return <img className="k-plogo" src={asset.data} alt="" width={size} height={size} draggable={false} />;
-  return <span className="k-plogo" style={{ background: p.color, width: size, height: size, fontSize: size * (p.abbr.length > 2 ? 0.28 : 0.4) }}>{p.abbr}</span>;
+  if (asset) return <img className="k-plogo" src={asset.data} alt={p.name} width={size} height={size} draggable={false} />;
+  return <HeaderLogo size={size} />;
 }
 
 function CareerTab() {
@@ -204,8 +207,8 @@ function SearchResults({ q }: { q: string }) {
     <div className="k-tab"><div className="k-scroll">
       {evs.length > 0 && <section><h4>Мероприятия</h4>{evs.slice(0, 12).map((e) => <EventRow key={e.ev.id} e={e} selected={false} />)}</section>}
       {progs.length > 0 && <section><h4>Программы</h4><div className="k-programs">{progs.map((p) => <button key={p} onClick={() => store.patchUi({ tab: 'program', program: p, filter: '', eventId: null, query: '' })}>{p}</button>)}</div></section>}
+      {rooms.length > 0 && <section><h4>Аудитории и места на карте</h4>{rooms.slice(0, 12).map((i) => <button key={i.id} className="k-place" onClick={() => { store.patchUi({ query: '' }); showPoint({ floorId: i.floorId, x: i.x, y: i.y, title: pointTitle(i), itemId: i.id }); }}><Icon name="pin" size={20} /><b>{i.name}</b><small>{i.zone ?? floorTitle(i.floorId)}</small></button>)}</section>}
       {partners.length > 0 && <section><h4>Стенды</h4><div className="k-partners">{partners.map((p) => <button key={p.id} onClick={() => { store.patchUi({ query: '' }); openPartner(p); }}><Logo p={p} /><span><b>{p.name}</b><small>{p.zone}</small></span></button>)}</div></section>}
-      {rooms.length > 0 && <section><h4>Места на карте</h4>{rooms.slice(0, 10).map((i) => <button key={i.id} className="k-place" onClick={() => { store.patchUi({ query: '' }); showPoint({ floorId: i.floorId, x: i.x, y: i.y, title: pointTitle(i), itemId: i.id }); }}><Icon name="pin" size={20} /><b>{i.name}</b><small>{i.zone ?? ''}</small></button>)}</section>}
       {nothing && <p className="k-empty">Ничего не найдено. Попробуйте другое слово.</p>}
     </div></div>
   );

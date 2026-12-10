@@ -243,7 +243,7 @@ class Heap {
   private swap(a: number, b: number) { [this.f[a], this.f[b]] = [this.f[b], this.f[a]]; [this.v[a], this.v[b]] = [this.v[b], this.v[a]]; }
 }
 
-const penalty = (d: number) => (d < 8 ? ((8 - d) / 8) ** 2 * 2.5 : 0);
+const penalty = (d: number) => (d < 5 ? ((5 - d) / 5) ** 2 * 1.2 : 0);
 
 function astar(g: Grid, s: number, t: number, extra?: Float32Array): number[] | null {
   const n = g.w * g.h;
@@ -308,7 +308,7 @@ export function findPath(g: Grid, a: { x: number; y: number }, b: { x: number; y
 /** метки и картинки на карте — «мягкие» препятствия: путь обходит их с запасом, а не впритык */
 function itemObstacles(g: Grid, items: Item[], skip: Set<string>): Float32Array {
   const extra = new Float32Array(g.w * g.h);
-  const MARGIN = 18;
+  const MARGIN = 7;
   for (const it of items) {
     if (skip.has(it.id) || it.hidden || it.nav || it.type === 'text') continue;
     const r = Math.hypot(it.w, it.h) / 2;
@@ -323,7 +323,7 @@ function itemObstacles(g: Grid, items: Item[], skip: Set<string>): Float32Array 
       const dx = Math.max(Math.abs(lx) - it.w / 2, 0), dy = Math.max(Math.abs(ly) - it.h / 2, 0);
       const d = Math.hypot(dx, dy);
       if (d >= MARGIN) continue;
-      const v = d <= 0 ? 12 : 1 + (1 - d / MARGIN) * 7;
+      const v = d <= 0 ? 5 : 0.6 + (1 - d / MARGIN) * 2.4;
       const i = cy * g.w + cx;
       if (v > extra[i]) extra[i] = v;
     }

@@ -24,7 +24,7 @@ export function Header() {
     <header className="k-header">
       <button className="k-logo" aria-label="Логотип" onClick={() => secretTap('logo')}><Logo /></button>
       <div className="k-title">
-        <h1>{ev.title}{ev.tag && <span className="k-tag">{ev.tag}</span>}</h1>
+        <h1>{ev.title}</h1>
         <p>{ev.subtitle}</p>
       </div>
     </header>

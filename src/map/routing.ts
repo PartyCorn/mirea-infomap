@@ -18,7 +18,8 @@ function legBounds(route: Route, floorId: string) {
 
 export function focusRoute(route: Route, floorId: string) {
   if (store.state.floorId !== 'all') store.set({ floorId });
-  setTimeout(() => { const b = legBounds(route, floorId); if (b) viewApi.fitRect(b.x, b.y, b.w, b.h, 0); }, 80);
+  // без паузы: viewApi работает с ref'ами, а границы берутся из актуального стора
+  setTimeout(() => { const b = legBounds(route, floorId); if (b) viewApi.fitRect(b.x, b.y, b.w, b.h, 0); }, 0);
 }
 
 /** пересчёт маршрута при смене точек или карты; подключается один раз в корне приложения */
@@ -36,21 +37,18 @@ export function useRoutePlanner() {
       lastKey.current = '';
       return;
     }
-    const t = window.setTimeout(() => {
-      const cur = store.state.nav;
-      if (!cur.from || !cur.to) return;
-      let res: Route | { error: string };
-      try { res = planRoute(store.state.project, cur.from, cur.to); } catch (e) { res = { error: 'Ошибка построения маршрута: ' + (e as Error).message }; }
-      const key = pointKey(cur.from) + '>' + pointKey(cur.to);
-      const fresh = key !== lastKey.current;
-      lastKey.current = key;
-      if ('error' in res) patch({ route: null, error: res.error });
-      else {
-        patch({ route: res, error: null });
-        if (fresh) focusRoute(res, res.legs[0]?.floorId ?? res.from.floorId);
-      }
-    }, 100);
-    return () => window.clearTimeout(t);
+    const cur = store.state.nav;
+    if (!cur.from || !cur.to) return;
+    let res: Route | { error: string };
+    try { res = planRoute(store.state.project, cur.from, cur.to); } catch (e) { res = { error: 'Ошибка построения маршрута: ' + (e as Error).message }; }
+    const key = pointKey(cur.from) + '>' + pointKey(cur.to);
+    const fresh = key !== lastKey.current;
+    lastKey.current = key;
+    if ('error' in res) patch({ route: null, error: res.error });
+    else {
+      patch({ route: res, error: null });
+      if (fresh) focusRoute(res, res.legs[0]?.floorId ?? res.from.floorId);
+    }
   }, [from, to, items, floors]);
 }
 

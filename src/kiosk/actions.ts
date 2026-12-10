@@ -1,5 +1,5 @@
 import { store } from '../core/store';
-import { floorTitle, matchPoints, nearestRoute, resolveRef, type NavPoint } from '../map/nav';
+import { floorTitle, matchPoints, nearestRoute, pointFromItem, resolveRef, type NavPoint } from '../map/nav';
 import { viewApi } from '../map/MapCanvas';
 import { focusRoute } from '../map/routing';
 import type { Partner, QuickChip } from '../core/types';
@@ -56,13 +56,25 @@ export function openPartner(pt: Partner) {
   if (loc) showPoint(loc);
 }
 
-/** быстрая кнопка («Туалет», «Гардероб»…): маршрут до ближайшей подходящей точки */
+/** быстрая кнопка («Туалет», «Вход»…): маршрут до ближайшей подходящей точки */
 export function quickGo(chip: QuickChip): boolean {
+  return goNearby(matchPoints(store.state.project, chip.match), chip.label);
+}
+
+/** подвид туалета по иконке метки: мужской / женский / унисекс */
+export function quickGoIcon(icon: string, label: string): boolean {
+  const p = store.state.project;
+  let targets = p.items.filter((i) => !i.hidden && !i.nav && i.marker?.icon === icon).map(pointFromItem);
+  if (!targets.length) targets = matchPoints(p, 'wc');
+  return goNearby(targets, label);
+}
+
+function goNearby(targets: NavPoint[], label: string): boolean {
   const p = store.state.project;
   const from = store.state.nav.from ?? herePoint();
   if (!from) return false;
-  const best = nearestRoute(p, from, matchPoints(p, chip.match));
-  if (!best) { store.toast(`«${chip.label}» поблизости не найдено`); return false; }
+  const best = nearestRoute(p, from, targets);
+  if (!best) { store.toast(`«${label}» поблизости не найдено`); return false; }
   store.set({ nav: { ...store.state.nav, open: true, from, to: best.to, route: best, error: null }, selection: [], placeSel: null });
   focusRoute(best, best.legs[0]?.floorId ?? best.from.floorId);
   return true;

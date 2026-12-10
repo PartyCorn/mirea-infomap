@@ -1,9 +1,9 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Asset, Item } from '../core/types';
 import { parseFloor } from './floors';
-import { patchItems, store, useStore } from '../core/store';
+import { patchItems, setFloor, store, useStore } from '../core/store';
 import { bounds, clamp, deg, normAngle, snapAngle, toLocal } from '../core/geometry';
-import { ICONS } from './markerIcons';
+import { iconDef } from '../ui/Icon';
 import { floorLevel, floorOrder, floorTitle, isPoint, placeDefs, pointFromItem } from './nav';
 import { useEvents, eventsAt } from '../core/schedule';
 
@@ -21,12 +21,13 @@ export const viewApi = {
 
 interface View { k: number; tx: number; ty: number }
 interface Pt { x: number; y: number }
-interface Ptr extends Pt { down: string | null; downKind: 'handle' | 'item' | null; mod: boolean }
+interface Ptr extends Pt { down: string | null; downKind: 'handle' | 'item' | 'flabel' | null; mod: boolean; flMode?: 'move' | 'rot' }
 
 type Gesture =
   | { t: 'pan'; s: Pt; tx0: number; ty0: number; moved: boolean; tapItem: string | null }
   | { t: 'drag'; ids: string[]; start: Item[]; s: Pt; moved: boolean }
   | { t: 'handle'; kind: string; snap: Item; startLocal: Pt }
+  | { t: 'flabel'; mode: 'move' | 'rot'; id: string; s: Pt; base: { x: number; y: number; rot: number }; c: Pt; moved: boolean }
   | { t: 'marquee'; s: Pt; add: string[] }
   | { t: 'vpinch'; d0: number; c0: Pt; v0: View }
   | { t: 'ipinch'; snap: Item; d0: number; a0: number; c0: Pt };
@@ -64,7 +65,8 @@ export function MapCanvas() {
 
   const all = floorId === 'all';
   const order = floorOrder(project);
-  const ids = all ? order : [floorId];
+  const visible = order.filter((id) => !project.floors[id]?.hidden);
+  const ids = all ? visible : project.floors[floorId]?.hidden ? [] : [floorId];
   const floors = useMemo(() => ids.filter((id) => project.floors[id]).map((id) => {
     const fs = project.floors[id];
     return { id, fs, parsed: parseFloor(id, fs), ox: all ? fs.ox ?? 0 : 0, oy: all ? fs.oy ?? 0 : 0 };
@@ -231,6 +233,15 @@ export function MapCanvas() {
   const toW = (p: Pt): Pt => ({ x: (p.x - view.current.tx) / view.current.k, y: (p.y - view.current.ty) / view.current.k });
   const itemById = (id: string) => store.state.project.items.find((i) => i.id === id)!;
   const localOf = (it: Item, w: Pt) => { const o = offOf(it.floorId); return toLocal(it, w.x - o.x, w.y - o.y); };
+  /** подпись этажа: текущее положение (или умолчание) и смещение этажа на общей карте */
+  const labelOf = (id: string) => {
+    const f = floorsRef.current.find((q) => q.id === id);
+    const fs = store.state.project.floors[id];
+    if (!f || !fs) return null;
+    const vb = f.parsed.viewBox;
+    const cur = fs.label ?? { x: vb.x + 8, y: vb.y - 10, rot: 0 };
+    return { cur, ox: f.ox, oy: f.oy };
+  };
 
   const startSingle = (id: number) => {
     const p = ptrs.current.get(id)!;
@@ -242,6 +253,14 @@ export function MapCanvas() {
       store.beginGesture();
       gest.current = { t: 'handle', kind: p.down!, snap, startLocal: localOf(snap, toW(p)) };
       return;
+    }
+    if (editing && p.downKind === 'flabel' && p.down) {
+      const lb = labelOf(p.down);
+      if (lb) {
+        store.beginGesture();
+        gest.current = { t: 'flabel', mode: p.flMode ?? 'move', id: p.down, s: { x: p.x, y: p.y }, base: lb.cur, c: { x: lb.cur.x + lb.ox, y: lb.cur.y + lb.oy }, moved: false };
+        return;
+      }
     }
     if (editing && p.downKind === 'item') {
       const it = itemById(p.down!);
@@ -268,7 +287,7 @@ export function MapCanvas() {
   const endGesture = () => {
     flush();
     const g = gest.current;
-    if (g && (g.t === 'drag' || g.t === 'handle' || g.t === 'ipinch')) store.endGesture();
+    if (g && (g.t === 'drag' || g.t === 'handle' || g.t === 'ipinch' || g.t === 'flabel')) store.endGesture();
     if (g && g.t === 'marquee') setMarquee(null);
     gest.current = null;
   };
@@ -277,9 +296,13 @@ export function MapCanvas() {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     stopInertia();
     try { box.current!.setPointerCapture(e.pointerId); } catch { /* синтетические события */ }
-    const el = (e.target as Element).closest('[data-handle],[data-item]');
-    const handle = el?.getAttribute('data-handle') ?? null, item = el?.getAttribute('data-item') ?? null;
-    ptrs.current.set(e.pointerId, { ...local(e), down: handle ?? item, downKind: handle ? 'handle' : item ? 'item' : null, mod: e.ctrlKey || e.metaKey || e.shiftKey });
+    const el = (e.target as Element).closest('[data-handle],[data-item],[data-flabel],[data-flrot]');
+    const handle = el?.getAttribute('data-handle') ?? null;
+    const item = handle ? null : el?.getAttribute('data-item') ?? null;
+    const fl = !handle && !item && el
+      ? (el.hasAttribute('data-flrot') ? { id: el.getAttribute('data-flrot'), mode: 'rot' as const } : el.hasAttribute('data-flabel') ? { id: el.getAttribute('data-flabel'), mode: 'move' as const } : null)
+      : null;
+    ptrs.current.set(e.pointerId, { ...local(e), down: handle ?? item ?? fl?.id ?? null, downKind: handle ? 'handle' : item ? 'item' : fl ? 'flabel' : null, flMode: fl?.mode, mod: e.ctrlKey || e.metaKey || e.shiftKey });
     if (ptrs.current.size === 1) startSingle(e.pointerId);
     else if (ptrs.current.size === 2) {
       hadPinch.current = true;
@@ -335,6 +358,17 @@ export function MapCanvas() {
           patchItems([snap.id], patch, true);
         } else if (g.kind === 'e' || g.kind === 'w') patchItems([snap.id], { w: Math.max(6, snap.w + 2 * (Math.abs(l.x) - Math.abs(g.startLocal.x))) }, true);
         else patchItems([snap.id], { h: Math.max(6, snap.h + 2 * (Math.abs(l.y) - Math.abs(g.startLocal.y))) }, true);
+      });
+    } else if (g.t === 'flabel') {
+      if (!g.moved && Math.hypot(p.x - g.s.x, p.y - g.s.y) < 4) return;
+      g.moved = true;
+      const w = toW(p);
+      const dx = (p.x - g.s.x) / view.current.k, dy = (p.y - g.s.y) / view.current.k;
+      schedule(() => {
+        if (g.mode === 'rot') {
+          const a = Math.round((Math.atan2(w.y - g.c.y, w.x - g.c.x) * 180) / Math.PI + 90);
+          setFloor(g.id, { label: { ...g.base, rot: a } });
+        } else setFloor(g.id, { label: { ...g.base, x: g.base.x + dx, y: g.base.y + dy } });
       });
     } else if (g.t === 'vpinch') {
       const [a, b] = Array.from(ptrs.current.values());
@@ -455,7 +489,28 @@ export function MapCanvas() {
                   if (g.role === 'places' || g.role === 'ignore') return null;
                   return f.fs.hiddenGroups.includes(g.id) ? null : <g key={g.id} data-group={g.id} dangerouslySetInnerHTML={{ __html: g.markup }} />;
                 })}
-                {all && <text x={f.parsed.viewBox.x + 8} y={f.parsed.viewBox.y - 10} fontSize={Math.max(14, f.parsed.viewBox.w * 0.012)} fill="#6b7a90" fontWeight={600} fontFamily="Inter, Arial, sans-serif">{f.fs.title}</text>}
+                {all && (() => {
+                  const vb = f.parsed.viewBox;
+                  const fsz = Math.max(14, vb.w * 0.012);
+                  const title = f.fs.title ?? '';
+                  const L = f.fs.label ?? { x: vb.x + 8, y: vb.y - 10, rot: 0 };
+                  const tw = title.length * fsz * 0.6;
+                  const ed = mode === 'edit';
+                  return (
+                    <g transform={`translate(${L.x} ${L.y}) rotate(${L.rot})`} style={ed ? { pointerEvents: 'auto', cursor: 'move' } : undefined} data-flabel={ed ? f.id : undefined}>
+                      {ed && (
+                        <>
+                          <rect x={-8} y={-fsz} width={tw + 16} height={fsz * 1.45} rx={fsz * 0.3} fill="rgba(47,111,219,.08)" stroke="#2f6fdb" strokeWidth={1 / zoom} strokeDasharray={`${4 / zoom} ${3 / zoom}`} />
+                          <g data-flrot={f.id} style={{ cursor: 'grab' }}>
+                            <circle cx={tw + 32} cy={-fsz * 0.4} r={14 / zoom} fill="transparent" />
+                            <circle cx={tw + 32} cy={-fsz * 0.4} r={7 / zoom} fill="#fff" stroke="#2f6fdb" strokeWidth={2 / zoom} />
+                          </g>
+                        </>
+                      )}
+                      <text x={0} y={0} fontSize={fsz} fill="#6b7a90" fontWeight={600} fontFamily="Inter, Arial, sans-serif" pointerEvents="none">{title}</text>
+                    </g>
+                  );
+                })()}
                 {mode === 'edit' && showWalkable && placeDefs(project, f.id).map((pl) => <g key={pl.id}><circle cx={pl.x} cy={pl.y} r={pl.r} fill="#f59e0b" fillOpacity={0.12} stroke="#f59e0b" strokeDasharray="6 6" /><text x={pl.x} y={pl.y} textAnchor="middle" fontSize={16} fill="#b45309">{pl.title}</text></g>)}
               </g>
             ))}
@@ -467,12 +522,35 @@ export function MapCanvas() {
           )}
           <g className="route" pointerEvents="none">
             {route && route.legs.filter((l) => all || l.floorId === floorId).map((l, i) => {
-              const d = 'M' + l.points.map((p) => { const q = routePt(l.floorId, p.x, p.y); return `${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('L');
+              const pts = l.points.map((p) => routePt(l.floorId, p.x, p.y));
+              const d = 'M' + pts.map((q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('L');
+              // стрелки направления: вдоль пути с постоянным шагом
+              const marks: ReactNode[] = [];
+              const step = 190, size = 15 / zoom;
+              let acc = 0, next = step * 0.6;
+              for (let k = 1; k < pts.length; k++) {
+                const a = pts[k - 1], b = pts[k];
+                const seg = Math.hypot(b.x - a.x, b.y - a.y);
+                if (seg < 1) continue;
+                const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+                while (acc + seg >= next) {
+                  const t = (next - acc) / seg;
+                  const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+                  marks.push(
+                    <g key={marks.length} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`}>
+                      <path d={`M${-size * 0.5} ${-size * 0.72} L${size * 0.8} 0 L${-size * 0.5} ${size * 0.72} Z`} fill="#fff" stroke="#2f6fdb" strokeWidth={2.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                    </g>,
+                  );
+                  next += step;
+                }
+                acc += seg;
+              }
               return (
                 <g key={i}>
                   <path d={d} fill="none" stroke="#fff" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity={0.95} />
                   <path d={d} fill="none" stroke="#2f6fdb" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                   <path d={d} fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeDasharray="1 14" vectorEffect="non-scaling-stroke" className="route-flow" />
+                  {marks}
                 </g>
               );
             })}
@@ -483,7 +561,7 @@ export function MapCanvas() {
           </g>
           {floors.map((f) => (
             <g key={f.id} className="items" transform={`translate(${f.ox} ${f.oy})`}>
-              {itemsOf(f.id).map((it) => (it.hidden ? null : <ItemView key={it.id} item={it} asset={it.assetId ? assets[it.assetId] : undefined} selected={selection.includes(it.id)} view={mode === 'view'} badge={mode === 'view' ? badges.get(it.id) : undefined} target={mode === 'view' && targetId === it.id} dim={mode === 'view' && highlight.length > 0 && !highlight.includes(it.id)} />))}
+              {itemsOf(f.id).map((it) => (it.hidden ? null : <ItemView key={it.id} item={it} asset={it.assetId ? assets[it.assetId] : undefined} assets={assets} selected={selection.includes(it.id)} view={mode === 'view'} badge={mode === 'view' ? badges.get(it.id) : undefined} target={mode === 'view' && targetId === it.id} dim={mode === 'view' && highlight.length > 0 && !highlight.includes(it.id)} />))}
             </g>
           ))}
           <g className="route-top" pointerEvents="none">
@@ -560,14 +638,20 @@ function Handle({ kind, x, y, r, corner, rotate }: { kind: string; x: number; y:
 }
 
 function Glyph({ name, size, color, sw = 1.7 }: { name: string; size: number; color: string; sw?: number }) {
+  const def = iconDef(name);
+  const box = `translate(${-size / 2} ${-size / 2}) scale(${size / 24})`;
+  if (def.comp) {
+    const C = def.comp;
+    return <g transform={box} pointerEvents="none"><C width={24} height={24} color={color} strokeWidth={sw} /></g>;
+  }
   return (
-    <g transform={`translate(${-size / 2} ${-size / 2}) scale(${size / 24})`} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
-      {(ICONS[name] || []).map((d, i) => <path key={i} d={d} />)}
+    <g transform={box} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
+      {(def.paths || []).map((d, i) => <path key={i} d={d} />)}
     </g>
   );
 }
 
-const ItemView = memo(function ItemView({ item, asset, selected, view, badge, target, dim }: { item: Item; asset?: Asset; selected: boolean; view: boolean; badge?: 'live' | 'moved'; target?: boolean; dim?: boolean }) {
+const ItemView = memo(function ItemView({ item, asset, assets, selected, view, badge, target, dim }: { item: Item; asset?: Asset; assets?: Record<string, Asset>; selected: boolean; view: boolean; badge?: 'live' | 'moved'; target?: boolean; dim?: boolean }) {
   const { x, y, w, h, rot } = item;
   const flip = item.flipX ? 'scale(-1 1)' : undefined;
   let body: React.ReactNode = null;
@@ -579,20 +663,24 @@ const ItemView = memo(function ItemView({ item, asset, selected, view, badge, ta
         <g style={fr.shadow ? { filter: `drop-shadow(0 ${d * 0.025}px ${d * 0.035}px rgba(13,35,66,.28))` } : undefined}>
           <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={r} fill={fr.fill} stroke={fr.stroke} strokeWidth={Math.max(1, d * 0.016)} />
           <clipPath id={id}><rect x={-w / 2 + pad} y={-h / 2 + pad} width={w - pad * 2} height={h - pad * 2} rx={Math.max(0, r - pad)} /></clipPath>
-          <image href={asset.data} x={-w / 2 + pad} y={-h / 2 + pad} width={w - pad * 2} height={h - pad * 2} preserveAspectRatio="xMidYMid meet" clipPath={`url(#${id})`} transform={flip} draggable={false} />
+          <image href={asset.data} x={-w / 2 + pad} y={-h / 2 + pad} width={w - pad * 2} height={h - pad * 2} preserveAspectRatio="xMidYMid meet" clipPath={`url(#${id})`} transform={flip} onDragStart={(e) => e.preventDefault()} />
         </g>
       );
-    } else body = <image href={asset.data} x={-w / 2} y={-h / 2} width={w} height={h} preserveAspectRatio="none" transform={flip} draggable={false} />;
+    } else body = <image href={asset.data} x={-w / 2} y={-h / 2} width={w} height={h} preserveAspectRatio="none" transform={flip} onDragStart={(e) => e.preventDefault()} />;
   } else if (item.type === 'marker' && item.marker) {
     const m = item.marker, d = Math.min(w, h);
     if (m.variant === 'dot') body = <ellipse rx={w / 2} ry={h / 2} fill={m.color} stroke="#fff" strokeWidth={Math.max(1, d * 0.06)} />;
     else if (m.variant === 'icon') {
       const shape = m.shape || 'square', outline = shape === 'outline';
+      const own = m.icon?.startsWith('asset:') ? assets?.[m.icon.slice(6)] : undefined;
+      const g = d * (outline ? 0.62 : 0.64);
       body = (
         <>
-          {shape === 'square' ? <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={d * 0.2} fill={m.color} />
+          {shape === 'square' ? <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={d * (m.radius ?? 0.2)} fill={m.color} />
             : <ellipse rx={w / 2} ry={h / 2} fill={outline ? '#fff' : m.color} stroke={outline ? '#8a9099' : 'none'} strokeWidth={Math.max(1.2, d * 0.04)} />}
-          <Glyph name={m.icon || 'stairs'} size={d * (outline ? 0.62 : 0.64)} color={outline ? '#4d535c' : '#fff'} sw={outline ? 1.5 : 1.8} />
+          {own
+            ? <image href={own.data} x={-g / 2} y={-g / 2} width={g} height={g} preserveAspectRatio="xMidYMid meet" pointerEvents="none" />
+            : <Glyph name={m.icon || 'stairs'} size={g} color={outline ? '#4d535c' : '#fff'} sw={outline ? 1.5 : 1.8} />}
         </>
       );
     } else if (m.variant === 'pill') {
@@ -600,7 +688,7 @@ const ItemView = memo(function ItemView({ item, asset, selected, view, badge, ta
       const fs = Math.min(h * 0.46, (w * 0.86) / Math.max(2, m.label.length * 0.6));
       body = (
         <>
-          <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} fill={outline ? '#fff' : m.color} stroke={outline ? m.color : '#fff'} strokeWidth={Math.max(1.5, h * 0.06)} />
+          <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={Math.min(h / 2, h * (m.radius ?? 0.5))} fill={outline ? '#fff' : m.color} stroke={outline ? m.color : '#fff'} strokeWidth={Math.max(1.5, h * 0.06)} />
           <text y={fs * 0.36} fontSize={fs} textAnchor="middle" fill={outline ? m.color : '#fff'} fontFamily="Inter, Arial, sans-serif" fontWeight={700} pointerEvents="none">{m.label}</text>
         </>
       );

@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { Icon } from '../ui/Icon';
-import { Add, Area, Card, Check, Del, Pick, Text, Time } from './forms';
+import { Add, Area, Card, ChipInput, Del, Pick, Select, Text, Time } from './forms';
 import { store, uid, useStore, askConfirm } from '../core/store';
 import { buildEvents } from '../core/schedule';
 import { listPoints, resolveRef, floorTitle } from '../map/nav';
@@ -64,7 +64,10 @@ export function ScheduleEditor() {
   const cur = project.schedule.find((e) => e.id === sel) ?? project.schedule[0] ?? null;
   const points = useMemo(() => listPoints(project), [project]);
   const placeOptions: Array<[string, string]> = [['', '— не выбрано —'], ...points.map((pt) => [pt.itemId ?? pt.placeId ?? '', `${pt.title} · ${floorTitle(pt.floorId)}`] as [string, string])];
-  const allPrograms = project.directions.groups.flatMap((g) => g.programs);
+  const allPrograms = useMemo(() => Array.from(new Set(project.directions.groups.flatMap((g) => g.programs))).sort((a, b) => a.localeCompare(b, 'ru')), [project.directions.groups]);
+
+  const addCat = (name: string) => { const id = uid(); edit((p) => ({ ...p, categories: [...p.categories, { id, label: name, filter: name }] })); patchEvent(cur?.id ?? '', { category: id }); };
+  const renameCat = (name: string) => { const id = cur?.category; if (!id) return; edit((p) => ({ ...p, categories: p.categories.map((c) => (c.id === id ? { ...c, label: name } : c)) })); };
 
   const add = () => {
     const id = uid();
@@ -89,10 +92,18 @@ export function ScheduleEditor() {
           {views.map(({ ev, loc }) => (
             <li key={ev.id} className={ev.id === sel ? 'sel' : ''}>
               <button className="name" onClick={() => store.set({ scheduleSel: ev.id })}>
-                <b className="mono">{ev.start}</b><span>{ev.title || '(без названия)'}</span>
+                <b className="mono">{ev.start}</b>
+                <span className="col">
+                  <span className="t">{ev.title || '(без названия)'}</span>
+                  <span className="sub">
+                    {loc
+                      ? <span className="where"><Icon name="pin" size={13} />{ev.locationText || placeLabel(project, ev.locationId)}</span>
+                      : <span className="miss">место не указано</span>}
+                    {ev.status !== 'normal' && <span className="chip">{ev.status === 'moved' ? 'перенос' : 'отмена'}</span>}
+                    {ev.status === 'moved' && ev.movedFrom && <span className="from">было: {ev.movedFrom}</span>}
+                  </span>
+                </span>
               </button>
-              {!loc && <span className="chip bad" title="Место не выбрано или удалено">нет места</span>}
-              {ev.status !== 'normal' && <span className="chip">{ev.status === 'moved' ? 'перенос' : 'отмена'}</span>}
             </li>
           ))}
           {!views.length && <li className="muted">Программа пуста. Добавьте мероприятие или загрузите CSV.</li>}
@@ -106,9 +117,9 @@ export function ScheduleEditor() {
             <div className="fields3">
               <Time label="Начало" value={cur.start} onCommit={(v) => patchEvent(cur.id, { start: v, end: toMin(cur.end) < toMin(v) ? v : cur.end })} />
               <Time label="Конец" value={cur.end} onCommit={(v) => patchEvent(cur.id, { end: v })} />
-              <Pick label="Категория" value={cur.category} onChange={(v) => patchEvent(cur.id, { category: v })} options={project.categories.map((c) => [c.id, c.label])} />
+              <Select label="Категория" value={cur.category} onChange={(v) => patchEvent(cur.id, { category: v })} options={project.categories.map((c) => [c.id, c.label])} onAdd={addCat} onEdit={renameCat} />
             </div>
-            <Pick label="Место на карте (аудитория, стенд, зал)" wide value={cur.locationId} onChange={(v) => patchEvent(cur.id, { locationId: v })} options={placeOptions} />
+            <Select label="Место на карте (аудитория, стенд, зал)" wide value={cur.locationId} onChange={(v) => patchEvent(cur.id, { locationId: v })} options={placeOptions} placeholder="— место не указано —" />
             <Text label="Своя подпись места (необязательно)" wide value={cur.locationText ?? ''} onCommit={(v) => patchEvent(cur.id, { locationText: v || undefined })} />
             <div className="fields3">
               <Pick label="Статус" value={cur.status} onChange={(v) => patchEvent(cur.id, { status: v as ScheduleEvent['status'] })} options={[['normal', 'Обычное'], ['moved', 'Перенос'], ['cancelled', 'Отменено']]} />
@@ -117,11 +128,9 @@ export function ScheduleEditor() {
             </div>
             <Text label="Спикер / кафедра" wide value={cur.speaker ?? ''} onCommit={(v) => patchEvent(cur.id, { speaker: v || undefined })} />
             <Area label="Описание" value={cur.description ?? ''} onCommit={(v) => patchEvent(cur.id, { description: v || undefined })} />
-            {allPrograms.length > 0 && (
-              <div className="f wide"><span>Образовательные программы (для фильтра во вкладке «Направления»)</span>
-                <div className="chip-pick">{allPrograms.map((name) => <Check key={name} label={name} checked={!!cur.programs?.includes(name)} onChange={(on) => patchEvent(cur.id, { programs: on ? [...(cur.programs ?? []), name] : (cur.programs ?? []).filter((x) => x !== name) })} />)}</div>
-              </div>
-            )}
+            <div className="f wide"><span>Образовательные программы (вводятся вручную, для фильтра во вкладке «Направления»)</span>
+              <ChipInput value={cur.programs ?? []} suggestions={allPrograms} onChange={(v) => patchEvent(cur.id, { programs: v.length ? v : undefined })} />
+            </div>
           </Card>
         )}
       </div>

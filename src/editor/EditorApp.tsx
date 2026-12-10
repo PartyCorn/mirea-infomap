@@ -10,8 +10,9 @@ import { chooseAndImport, exportToFile, importFile } from '../core/transfer';
 import { exitEditor } from '../kiosk/secret';
 import { quitApp, isTauri } from '../core/platform';
 import { askConfirm } from '../core/store';
+import mireaLogo from '../assets/mirea-logo.png';
 
-const SECTIONS: Array<[EditorSection, string, string]> = [['map', 'Карта', 'map'], ['schedule', 'Программа', 'calendar'], ['content', 'Содержимое', 'list'], ['settings', 'Настройки и перенос', 'gear']];
+const SECTIONS: Array<[EditorSection, string, string]> = [['map', 'Карта', 'map'], ['schedule', 'Программа', 'calendar'], ['content', 'Содержимое', 'list'], ['settings', 'Настройки', 'gear']];
 
 export function EditorApp() {
   const section = useStore((s) => s.section);
@@ -70,9 +71,12 @@ export function EditorApp() {
   return (
     <div className="app edit">
       <header className="topbar">
-        <div className="brand"><span className="logo"><Icon name="map" size={20} /></span><div><b>Редактор</b><small>{saveState === 'saving' ? 'сохранение…' : saveState === 'error' ? 'ошибка сохранения' : 'сохранено'}</small></div></div>
+        <div className="brand">
+          <span className="logo"><img src={mireaLogo} alt="" draggable={false} /></span>
+          <div className="brand-txt"><b>Редактор</b><small>{saveState === 'saving' ? 'сохранение…' : saveState === 'error' ? 'ошибка сохранения' : 'сохранено'}</small></div>
+        </div>
         <div className="segmented" role="tablist">
-          {SECTIONS.map(([id, t, ic]) => <button key={id} role="tab" aria-selected={section === id} className={section === id ? 'on' : ''} onClick={() => store.set({ section: id })}><Icon name={ic} size={18} />{t}</button>)}
+          {SECTIONS.map(([id, t, ic]) => <button key={id} role="tab" aria-selected={section === id} className={section === id ? 'on' : ''} onClick={() => store.set({ section: id })}><Icon name={ic} size={18} /><span className="lbl">{t}</span></button>)}
         </div>
         <div className="proj-name"><input value={name} aria-label="Название проекта" onChange={(e) => store.set({ project: { ...store.state.project, name: e.target.value } })} onBlur={() => store.commit((p) => ({ ...p }))} /></div>
         <div className="spacer" />
@@ -85,7 +89,7 @@ export function EditorApp() {
           <IconBtn icon="upload" title="Загрузить файл .dodmap" label="Загрузить" onClick={() => void chooseAndImport(importRef.current)} />
           <input ref={importRef} type="file" hidden accept=".dodmap,.zip" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} />
         </div>
-        <button className="btn primary" onClick={kiosk ? () => exitEditor() : toPreview}><Icon name={kiosk ? 'power' : 'view'} size={18} />{kiosk ? 'Выйти в киоск' : 'Просмотр'}</button>
+        <button className="btn primary" onClick={kiosk ? () => exitEditor() : toPreview}><Icon name={kiosk ? 'power' : 'view'} size={18} /><span className="lbl">{kiosk ? 'Выйти в киоск' : 'Просмотр'}</span></button>
         {kiosk && isTauri() && <IconBtn icon="close" title="Закрыть приложение" onClick={closeApp} />}
       </header>
 

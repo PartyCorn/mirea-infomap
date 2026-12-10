@@ -1,86 +1,80 @@
-import { ICONS } from '../map/markerIcons';
+import * as Lucide from 'lucide-react';
+import { icons } from 'lucide-react';
+import type { ComponentType, CSSProperties } from 'react';
+import { store } from '../core/store';
 
-const P: Record<string, string> = {
-  undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
-  redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
-  fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
-  plus: 'M12 5v14M5 12h14',
-  minus: 'M5 12h14',
-  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
-  copy: 'M9 9h10v11H9zM5 15V4h10',
-  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
-  eyeoff: 'M3 3l18 18M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.2 7.6A17 17 0 0 0 2 12s4 6 10 6a9.6 9.6 0 0 0 3.7-.8',
-  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
-  unlock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2',
-  up: 'm6 15 6-6 6 6',
-  down: 'm6 9 6 6 6-6',
-  top: 'M6 5h12M6 15l6-6 6 6M12 9v11',
-  bottom: 'M6 19h12M6 9l6 6 6-6M12 15V4',
-  upload: 'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',
-  download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
-  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5a1 1 0 1 0 0 .01',
-  text: 'M5 6V4h14v2M12 4v16M9 20h6',
-  pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
-  layers: 'm12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
-  map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
-  full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
-  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
-  view: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
-  flip: 'M12 3v18M8 7 3 12l5 5zM16 7l5 5-5 5z',
-  distribute: 'M4 4v16M20 4v16M9 8h6v8H9z',
-  fresh: 'M6 3h9l4 4v14H6zM14 3v5h5',
-  multi: 'M4 4h10v10H4zM10 10h10v10H10z',
-  alignL: 'M4 3v18M8 7h12M8 14h8',
-  alignR: 'M20 3v18M4 7h12M8 14h8',
-  alignT: 'M3 4h18M7 8v12M14 8v8',
-  alignB: 'M3 20h18M7 4v12M14 8v8',
-  alignH: 'M12 3v18M5 7h14M8 14h8',
-  alignV: 'M3 12h18M7 5v14M14 8v8',
-  close: 'M6 6l12 12M18 6 6 18',
-  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
-  route: 'M6 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM18 15a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8.5 6.5H14a3.5 3.5 0 0 1 0 7h-4a3.5 3.5 0 0 0 0 7h5.5',
-  swap: 'M8 4v14M4 14l4 4 4-4M16 20V6M12 10l4-4 4 4',
-  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.5 16.5 21 21',
-  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  door: 'M6 21V4h12v17M4 21h16M14 12.5v.01',
-  hanger: 'M12 8V6.5a2 2 0 1 1 2 2M12 8l8 6.5a1 1 0 0 1-.6 1.8H4.6a1 1 0 0 1-.6-1.8z',
-  vk: 'M3 7c.3 5.5 3 9 8 9h1.5v-3c1.7.2 2.9 1.4 3.6 3H19c-.8-2.3-2-3.6-3-4.2 1-.6 2.4-2 2.8-4.8h-2.4c-.4 1.7-1.6 3.1-2.9 3.3V7h-2.3v5.2C9.8 11.8 8.6 9.700 8.500 7z',
-  tg: 'M21 4 3 11l5.5 2L10 19l3-3.500 4.500 3.300zM8.500 13 17 7.500',
-  video: 'M4 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM17 10l5-3v10l-5-3',
-  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.500 2.500 3.500 5.500 3.500 9s-1 6.500-3.500 9c-2.500-2.500-3.500-5.500-3.500-9s1-6.500 3.500-9z',
-  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
-  chevL: 'm15 5-7 7 7 7',
-  chevR: 'm9 5 7 7-7 7',
-  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2M18 18h2v2h-4',
-  grad: 'M2 9l10-5 10 5-10 5zM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9v6',
-  case: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
-  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.01',
-  locate: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3',
-  keyboard: 'M3 6h18v12H3zM6.500 10h.01M10 10h.01M13.500 10h.01M17 10h.01M7 14h10',
-  backspace: 'M9 5h11v14H9l-6-7zM13 9.500l4 4M17 9.500l-4 4',
-  megaphone: 'M4 10v4h3l7 4V6l-7 4zM17 9a4 4 0 0 1 0 6',
-  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0',
-  key: 'M8 14a4.500 4.500 0 1 1 3.500-1.800L21 22M17 18l2.500-2.500M14.500 15.500 17 18',
-  shield: 'M12 3 4.500 6v6c0 4.500 3.200 7.500 7.500 9 4.300-1.500 7.500-4.500 7.500-9V6zM9 12l2.200 2.200L15.500 10',
-  play: 'M7 4.500v15l12-7.500z',
-  pause: 'M8 5v14M16 5v14',
-  gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12l2-1.500-2-3.500-2.400 1a7 7 0 0 0-1.800-1L14.500 4h-4l-.3 3a7 7 0 0 0-1.800 1l-2.400-1-2 3.500L5 12a7 7 0 0 0 0 1.800L3 15.500l2 3.500 2.400-1a7 7 0 0 0 1.800 1l.3 3h4l.3-3a7 7 0 0 0 1.800-1l2.400 1 2-3.500-2-1.700a7 7 0 0 0 0-1.800z',
-  folder: 'M3 6h6l2 2h10v11H3z',
-  power: 'M12 3v9M6.500 6.500a8 8 0 1 0 11 0',
-  check: 'm5 12.500 4.500 4.500L19 7',
-  list: 'M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01',
-  warn: 'M12 4 2.500 20h19zM12 10v4.500M12 17.500v.01',
-  skip: 'M5 5v14l10-7zM18 5v14',
-  home: 'M3 11.500 12 4l9 7.500M5 10v10h14V10',
-  event: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
-  star: 'M12 3.500l2.700 5.500 6 .9-4.400 4.200 1 6-5.300-2.800-5.400 2.800 1-6L3.300 9.900l6-.9z',
-  frame: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 12l2.5 2.5L16 9',
+type AnyProps = Record<string, unknown>;
+
+/** компоненты lucide: и канонические имена (`icons`), и алиасы (Trash2, CircleHelp…) из главного модуля */
+const L: Record<string, ComponentType<AnyProps>> = {};
+for (const [k, v] of Object.entries(Lucide)) {
+  if (v && (typeof v === 'function' || (typeof v === 'object' && 'render' in (v as object)))) L[k] = v as ComponentType<AnyProps>;
+}
+
+/** иконки, которых нет в lucide: бренд VK, вешалка, туалетные подвиды */
+const CUSTOM: Record<string, string[]> = {
+  hanger: ['M12 8V6.5a2 2 0 1 1 2 2', 'M12 8l8 6.5a1 1 0 0 1-.6 1.8H4.6a1 1 0 0 1-.6-1.8z'],
+  vk: ['M3 7c.3 5.5 3 9 8 9h1.5v-3c1.7.2 2.9 1.4 3.6 3H19c-.8-2.3-2-3.6-3-4.2 1-.6 2.4-2 2.8-4.8h-2.4c-.4 1.7-1.6 3.1-2.9 3.3V7h-2.3v5.2C9.8 11.8 8.6 9.7 8.5 7z'],
+  wcMan: ['M12 3.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z', 'M8.6 8.4h6.8l-.7 5.2h-2.2v7.2h-1.2v-7.2H9.3z'],
+  wcWoman: ['M12 3.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z', 'M9 8.4h6l2.4 8.6H6.6z', 'M11.4 17h1.2v3.4h-1.2z'],
 };
 
-export function Icon({ name, size = 22 }: { name: string; size?: number }) {
-  return (
-    <svg style={{ width: `${size / 16}rem`, height: `${size / 16}rem`, flex: 'none' }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {P[name] !== undefined || !ICONS[name] ? <path d={P[name] || ''} /> : [ICONS[name]].flat().map((d, i) => <path key={i} d={d as string} />)}
-    </svg>
-  );
+/** старые имена проекта → иконки lucide */
+const ALIAS: Record<string, string> = {
+  close: 'X', chevL: 'ChevronLeft', chevR: 'ChevronRight', up: 'ChevronUp', down: 'ChevronDown',
+  plus: 'Plus', minus: 'Minus', check: 'Check', search: 'Search', qr: 'QrCode', route: 'Route',
+  pin: 'MapPin', map: 'Map', layers: 'Layers', calendar: 'Calendar', upload: 'Upload', download: 'Download',
+  trash: 'Trash2', copy: 'Copy', lock: 'Lock', unlock: 'Unlock', eye: 'Eye', eyeoff: 'EyeOff',
+  link: 'Link', image: 'Image', text: 'Type', edit: 'Pencil', clock: 'Clock', key: 'KeyRound',
+  backspace: 'Delete', locate: 'Crosshair', swap: 'ArrowLeftRight', megaphone: 'Megaphone',
+  grad: 'GraduationCap', case: 'Briefcase', gear: 'Settings', list: 'List', view: 'Eye', power: 'Power',
+  undo: 'Undo2', redo: 'Redo2', multi: 'MousePointerSquareDashed', frame: 'Frame',
+  distribute: 'BetweenHorizontalEnd', flip: 'FlipHorizontal', warn: 'TriangleAlert', fresh: 'FilePlus2',
+  info: 'Info', globe: 'Globe', video: 'Video', tg: 'Send', door: 'DoorOpen', stairs: 'StairsArrowUpRight',
+  canteen: 'Utensils', wcPair: 'Toilet', register: 'ClipboardCheck', commission: 'UserCheck',
+  institute: 'Network', career: 'Briefcase', technopark: 'Building2', upbringing: 'HeartHandshake',
+  military: 'Shield', union: 'Star', people: 'Users', alignL: 'AlignLeft', alignH: 'AlignCenter',
+  alignR: 'AlignRight', alignT: 'AlignStartVertical', alignV: 'AlignCenterVertical', alignB: 'AlignEndVertical',
+  top: 'ArrowUpToLine', bottom: 'ArrowDownToLine',
+};
+
+const pascal = (n: string) => n.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
+
+export type IconDef = { comp?: ComponentType<AnyProps>; paths?: string[] };
+
+/** разбор имени: lucide (kebab или Pascal), своя картинка `asset:<id>`, старые имена */
+export function iconDef(name: string): IconDef {
+  const byAlias = ALIAS[name];
+  if (byAlias && L[byAlias]) return { comp: L[byAlias] };
+  const own = CUSTOM[name];
+  if (own) return { paths: own };
+  const comp = L[pascal(name)];
+  return { comp: comp ?? L.CircleHelp ?? L.X };
+}
+
+/** картинка проекта вместо векторной иконки (свой значок) */
+export function assetIcon(name: string): string | undefined {
+  if (!name.startsWith('asset:')) return undefined;
+  return store.state.project.assets[name.slice(6)]?.data;
+}
+
+/** все иконки пакета в виде kebab-имён — для визуального выбора (канонические имена, без алиасов) */
+export const ICON_NAMES: string[] = Object.keys(icons)
+  .filter((k) => /^[A-Z]/.test(k) && !/Icon$/.test(k) && !/^Lucide/.test(k))
+  .map((k) => k.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase());
+
+export function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: CSSProperties }) {
+  const box: CSSProperties = { width: `${size / 16}rem`, height: `${size / 16}rem`, flex: 'none', ...style };
+  const src = assetIcon(name);
+  if (src) return <img src={src} alt="" draggable={false} style={{ ...box, objectFit: 'contain' }} />;
+  const def = iconDef(name);
+  if (def.paths) {
+    return (
+      <svg className={className} style={box} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {def.paths.map((d, i) => <path key={i} d={d} />)}
+      </svg>
+    );
+  }
+  const C = def.comp!;
+  return <C style={box} strokeWidth={2} className={className} aria-hidden="true" focusable="false" />;
 }
