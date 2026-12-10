@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 430 2240 970" width="2240" height="970" data-rev="2">
+  <title>1 этаж</title>
+  <g id="base" data-title="Контур этажа, лестницы">
+<path d="M173.96,934.48 L244.33,1159.04 L1074.12,866.40 L1127.00,1035.71 A333.07,333.07 0 0 1 1401.59,1031.19 L1451.52,866.71 L2285.30,1169.59 L2361.21,937.63 L1910.72,775.70 L1863.47,759.68 L1596.30,662.14 L1548.09,646.49 C1538.97,643.28 1511.61,633.31 1493.38,627.24 C1475.14,621.16 1456.90,615.19 1438.66,610.03 C1420.42,604.87 1402.19,600.12 1383.95,596.29 C1365.71,592.47 1347.47,589.29 1329.23,587.08 C1310.99,584.87 1292.76,583.48 1274.52,583.05 C1256.28,582.61 1238.04,583.11 1219.80,584.49 C1201.57,585.86 1183.33,588.22 1165.09,591.31 C1146.85,594.40 1128.61,598.46 1110.37,603.05 C1092.14,607.64 1073.90,613.11 1055.66,618.86 C1037.42,624.60 1019.18,631.09 1000.95,637.51 C982.71,643.94 964.47,650.90 946.23,657.41 C927.99,663.91 900.64,673.37 891.52,676.56 L813.89,701.36 Z" fill="#F5FBFF" stroke="none"/>
+<path d="M813.89,701.36 L173.96,934.48 L244.33,1159.04 L1074.12,866.40 L1127.00,1035.71 A333.07,333.07 0 0 1 1401.59,1031.19 L1451.52,866.71 L2285.30,1169.59 L2361.21,937.63 L1910.72,775.70 M1863.47,759.68 L1596.30,662.14 M1548.09,646.49 C1538.97,643.28 1511.61,633.31 1493.38,627.24 C1475.14,621.16 1456.90,615.19 1438.66,610.03 C1420.42,604.87 1402.19,600.12 1383.95,596.29 C1365.71,592.47 1347.47,589.29 1329.23,587.08 C1310.99,584.87 1292.76,583.48 1274.52,583.05 C1256.28,582.61 1238.04,583.11 1219.80,584.49 C1201.57,585.86 1183.33,588.22 1165.09,591.31 C1146.85,594.40 1128.61,598.46 1110.37,603.05 C1092.14,607.64 1073.90,613.11 1055.66,618.86 C1037.42,624.60 1019.18,631.09 1000.95,637.51 C982.71,643.94 964.47,650.90 946.23,657.41 C927.99,663.91 900.64,673.37 891.52,676.56" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+<path d="M1074.12,866.40L1188.40,826.10M1451.52,866.71L1338.00,825.47" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+<path d="M1095.34,607.03L1101.88,647.79M1109.23,603.34L1116.22,646.74M1123.01,599.94L1130.23,645.42M1136.73,596.83L1144.26,643.83M1150.68,593.95L1158.36,641.95M1164.52,591.41L1172.32,639.81M1178.44,589.17L1186.20,637.41M1192.34,587.26L1200.01,634.75M1206.73,585.64L1213.98,631.78M1101.88,647.79Q1157.93,644.24 1213.98,631.78" fill="none" stroke="#7D95B0" stroke-width="3.2"/>
+<path d="M1323.07,586.36L1315.37,633.03M1337.51,588.15L1329.84,635.66M1351.40,590.22L1343.69,638.05M1364.97,592.54L1357.08,640.23M1378.92,595.25L1371.17,642.40M1392.89,598.25L1385.25,644.43M1406.64,601.49L1399.29,646.32M1420.59,605.05L1413.52,648.10M1434.52,608.85L1427.97,649.77M1315.37,633.03Q1371.67,643.54 1427.97,649.77" fill="none" stroke="#7D95B0" stroke-width="3.2"/>
+  </g>
+  <g id="entrance" data-title="Вход и гардероб" data-kind="labels">
+    <rect x="1209" y="980" width="114" height="53" rx="8" fill="#7D95B0"/>
+    <text x="1266" y="1014.5" font-size="33" font-family="Inter, Roboto, Arial, sans-serif" fill="#fff" text-anchor="middle" textLength="84" lengthAdjust="spacingAndGlyphs">Вход</text>
+    <text transform="translate(1122 942) rotate(-103.5)" y="9" font-size="26" font-family="Inter, Roboto, Arial, sans-serif" fill="#7C8085" text-anchor="middle" textLength="132" lengthAdjust="spacingAndGlyphs">Гардероб</text>
+  </g>
+  <g id="corpus-g" data-title="Корпус Г" data-kind="block">
+<path d="M813.89,701.36 L802.90,671.64 L625.80,734.43 L580.19,605.91 L1009.15,452.84 L1055.03,582.11 L880.60,644.02 L891.52,676.56 Z" fill="#F5FBFF" stroke="none"/>
+<path d="M813.89,701.36 L802.90,671.64 L625.80,734.43 L580.19,605.91" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+<path d="M580.19,605.91 L1009.15,452.84" fill="none" stroke="#7D95B0" stroke-width="3.0" stroke-dasharray="13.8 8.6" stroke-dashoffset="7.00"/>
+<path d="M1009.15,452.84 L1055.03,582.11 L880.60,644.02 L891.52,676.56" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <text transform="translate(819 592.5) rotate(-19.5)" y="12.1" font-size="33.5" font-family="Inter, Roboto, Arial, sans-serif" fill="#899FB9" text-anchor="middle" data-role="label">Корпус Г</text>
+  </g>
+  <g id="corpus-v" data-title="Корпус В" data-kind="block">
+<path d="M1596.30,662.14 L1605.83,633.26 L1708.20,669.24 L1753.75,540.01 L1503.11,452.42 L1457.81,581.07 L1558.50,616.51 L1548.09,646.49 Z" fill="#F5FBFF" stroke="none"/>
+<path d="M1596.30,662.14 L1605.83,633.26 L1708.20,669.24 L1753.75,540.01" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+<path d="M1753.75,540.01 L1503.11,452.42" fill="none" stroke="#7D95B0" stroke-width="3.0" stroke-dasharray="13.8 8.6" stroke-dashoffset="18.50"/>
+<path d="M1503.11,452.42 L1457.81,581.07 L1558.50,616.51 L1548.09,646.49" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <text transform="translate(1608 560.5) rotate(19.4)" y="12.1" font-size="33.5" font-family="Inter, Roboto, Arial, sans-serif" fill="#899FB9" text-anchor="middle" data-role="label">Корпус В</text>
+  </g>
+  <g id="corpus-b" data-title="Корпус Б" data-kind="block">
+<path d="M1910.72,775.70 L1921.24,744.47 L2024.66,780.80 L2070.24,651.29 L1819.60,563.77 L1774.24,692.55 L1873.47,727.63 L1863.47,759.68 Z" fill="#F5FBFF" stroke="none"/>
+<path d="M1910.72,775.70 L1921.24,744.47 L2024.66,780.80 L2070.24,651.29" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+<path d="M2070.24,651.29 L1819.60,563.77" fill="none" stroke="#7D95B0" stroke-width="3.0" stroke-dasharray="13.8 8.6" stroke-dashoffset="19.00"/>
+<path d="M1819.60,563.77 L1774.24,692.55 L1873.47,727.63 L1863.47,759.68" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <text transform="translate(1922 672.5) rotate(19.4)" y="12.1" font-size="33.5" font-family="Inter, Roboto, Arial, sans-serif" fill="#899FB9" text-anchor="middle" data-role="label">Корпус Б</text>
+  </g>
+  <g id="conference-hall" data-title="Конференц-зал" data-kind="block">
+<path d="M1401.92,1031.00L1427.28,946.56L1504.36,1080.31L1450.92,1116.02Z" fill="#F5FBFF" stroke="none"/>
+<path d="M1401.92,1031.00L1450.92,1116.02" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-dasharray="9.0 6.0" stroke-dashoffset="0.50"/>
+<path d="M1427.28,946.56L1504.36,1080.31" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-dasharray="9.0 6.0" stroke-dashoffset="7.50"/>
+    <circle cx="1563.55" cy="1226.72" r="157.93" fill="#F5FBFF" stroke="#7D95B0" stroke-width="2.6"/>
+    <text x="1563.6" y="1235.2" font-size="30" font-family="Inter, Roboto, Arial, sans-serif" fill="#7C8085" text-anchor="middle" textLength="229" lengthAdjust="spacingAndGlyphs" data-role="label">Конференц-зал</text>
+  </g>
+  <g id="walkable" data-title="Проходимая область (для навигации)" data-role="walkable" display="none">
+    <path d="M173.96,934.48 L244.33,1159.04 L1074.12,866.40 L1127.00,1035.71 A333.07,333.07 0 0 1 1401.59,1031.19 L1451.52,866.71 L2285.30,1169.59 L2361.21,937.63 L1910.72,775.70 L1863.47,759.68 L1596.30,662.14 L1548.09,646.49 C1538.97,643.28 1511.61,633.31 1493.38,627.24 C1475.14,621.16 1456.90,615.19 1438.66,610.03 C1420.42,604.87 1402.19,600.12 1383.95,596.29 C1365.71,592.47 1347.47,589.29 1329.23,587.08 C1310.99,584.87 1292.76,583.48 1274.52,583.05 C1256.28,582.61 1238.04,583.11 1219.80,584.49 C1201.57,585.86 1183.33,588.22 1165.09,591.31 C1146.85,594.40 1128.61,598.46 1110.37,603.05 C1092.14,607.64 1073.90,613.11 1055.66,618.86 C1037.42,624.60 1019.18,631.09 1000.95,637.51 C982.71,643.94 964.47,650.90 946.23,657.41 C927.99,663.91 900.64,673.37 891.52,676.56 L813.89,701.36 Z" data-for="base" fill="#00ff00" stroke="none"/>
+    <path d="M813.89,701.36 L802.90,671.64 L625.80,734.43 L580.19,605.91 L1009.15,452.84 L1055.03,582.11 L880.60,644.02 L891.52,676.56 Z" data-for="corpus-g" fill="#00ff00" stroke="none"/>
+    <path d="M1596.30,662.14 L1605.83,633.26 L1708.20,669.24 L1753.75,540.01 L1503.11,452.42 L1457.81,581.07 L1558.50,616.51 L1548.09,646.49 Z" data-for="corpus-v" fill="#00ff00" stroke="none"/>
+    <path d="M1910.72,775.70 L1921.24,744.47 L2024.66,780.80 L2070.24,651.29 L1819.60,563.77 L1774.24,692.55 L1873.47,727.63 L1863.47,759.68 Z" data-for="corpus-b" fill="#00ff00" stroke="none"/>
+    <path d="M1401.92,1031.00L1427.28,946.56L1504.36,1080.31L1450.92,1116.02Z" data-for="conference-hall" fill="#00ff00" stroke="none"/>
+    <path d="M1405.63,1226.72a157.93,157.93 0 1,0 315.85,0a157.93,157.93 0 1,0 -315.85,0Z" data-for="conference-hall" fill="#00ff00" stroke="none"/>
+  </g>
+  <g id="obstacles" data-title="Перегородки навигатора" data-role="obstacle" display="none">
+    <path d="M1074.12,866.40L1188.40,826.10" fill="none" stroke="#000" stroke-width="10"/>
+    <path d="M1451.52,866.71L1338.00,825.47" fill="none" stroke="#000" stroke-width="10"/>
+  </g>
+  <g id="places" data-title="Места для навигатора" data-role="places" display="none">
+    <circle data-place="Корпус Г" cx="819" cy="592" r="90" data-for="corpus-g"/>
+    <circle data-place="Корпус В" cx="1608" cy="560" r="75" data-for="corpus-v"/>
+    <circle data-place="Корпус Б" cx="1922" cy="672" r="75" data-for="corpus-b"/>
+    <circle data-place="Гардероб" cx="1150" cy="925" r="55"/>
+    <circle data-place="Конференц-зал" cx="1563.6" cy="1226.7" r="150" data-for="conference-hall"/>
+    <circle data-place="Главный вход" cx="1266" cy="945" r="45"/>
+  </g>
+</svg>

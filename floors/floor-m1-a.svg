@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="221 1147 882 440" width="882" height="440" data-rev="2">
+  <title>−1 этаж (основной)</title>
+  <g id="base" data-title="Контур этажа, лестницы">
+<path d="M495.5,1171L826,1171L826,1220.7L713,1220.7L713,1263L1078,1263L1078,1561L245.5,1561L245.5,1263L607.5,1263L607.5,1220.7L495.5,1220.7Z" fill="#F5FBFF" stroke="none"/>
+<path d="M495.5,1171L826,1171L826,1220.7L713,1220.7L713,1263L1078,1263L1078,1561L245.5,1561L245.5,1263L607.5,1263L607.5,1220.7L495.5,1220.7Z" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+<path d="M496.0,1171.0L496.0,1220.7M510,1171.0L510,1220.7M524,1171.0L524,1220.7M538,1171.0L538,1220.7M552,1171.0L552,1220.7M566,1171.0L566,1220.7M579.5,1171.0L579.5,1220.7M593.5,1171.0L593.5,1220.7M607.5,1171.0L607.5,1220.7M713,1171.0L713,1220.7M727.5,1171.0L727.5,1220.7M741.5,1171.0L741.5,1220.7M755.5,1171.0L755.5,1220.7M769.5,1171.0L769.5,1220.7M783,1171.0L783,1220.7M797.5,1171.0L797.5,1220.7M811,1171.0L811,1220.7M825.5,1171.0L825.5,1220.7" fill="none" stroke="#7D95B0" stroke-width="3.2"/>
+  </g>
+  <g id="partitions" data-title="Перегородки зон" data-kind="block">
+<path d="M406,1263L406,1411.5M566,1263L566,1411.5M245.5,1411.5L566,1411.5M828.5,1263L828.5,1387M828.5,1387L1078,1387" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  </g>
+  <g id="labels" data-title="Подписи зон" data-kind="labels">
+    <text x="325" y="1344" font-size="24" font-family="Inter, Roboto, Arial, sans-serif" fill="#7C8085" text-anchor="middle" data-role="label">Брифинг</text>
+    <text x="486" y="1344" font-size="24" font-family="Inter, Roboto, Arial, sans-serif" fill="#7C8085" text-anchor="middle" data-role="label">Лекторий</text>
+    <text x="952" y="1331" font-size="24" font-family="Inter, Roboto, Arial, sans-serif" fill="#7C8085" text-anchor="middle" data-role="label">Проектная зона</text>
+  </g>
+  <g id="walkable" data-title="Проходимая область (для навигации)" data-role="walkable" display="none">
+    <path d="M495.5,1171L826,1171L826,1220.7L713,1220.7L713,1263L1078,1263L1078,1561L245.5,1561L245.5,1263L607.5,1263L607.5,1220.7L495.5,1220.7Z" data-for="base" fill="#00ff00" stroke="none"/>
+  </g>
+  <g id="places" data-title="Места для навигатора" data-role="places" display="none">
+    <circle data-place="Брифинг" cx="325" cy="1336" r="60"/>
+    <circle data-place="Лекторий" cx="486" cy="1336" r="60"/>
+    <circle data-place="Проектная зона" cx="952" cy="1323" r="80"/>
+  </g>
+</svg>

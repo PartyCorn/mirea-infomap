@@ -1,0 +1,105 @@
+{
+ "version": 1,
+ "floors": [
+  {
+   "id": "floor-1",
+   "title": "1 этаж",
+   "file": "floor-1.svg",
+   "viewBox": [
+    150,
+    430,
+    2240,
+    970
+   ],
+   "groups": [
+    {
+     "id": "base",
+     "title": "Контур этажа, лестницы",
+     "locked": true
+    },
+    {
+     "id": "entrance",
+     "title": "Вход и гардероб"
+    },
+    {
+     "id": "corpus-g",
+     "title": "Корпус Г"
+    },
+    {
+     "id": "corpus-v",
+     "title": "Корпус В"
+    },
+    {
+     "id": "corpus-b",
+     "title": "Корпус Б"
+    },
+    {
+     "id": "conference-hall",
+     "title": "Конференц-зал"
+    }
+   ]
+  },
+  {
+   "id": "floor-2",
+   "title": "2 этаж",
+   "file": "floor-2.svg",
+   "viewBox": [
+    360,
+    61,
+    1806,
+    560
+   ],
+   "groups": [
+    {
+     "id": "base",
+     "title": "Контур этажа, лестницы",
+     "locked": true
+    }
+   ]
+  },
+  {
+   "id": "floor-m1-a",
+   "title": "−1 этаж (основной)",
+   "file": "floor-m1-a.svg",
+   "viewBox": [
+    221,
+    1147,
+    882,
+    440
+   ],
+   "groups": [
+    {
+     "id": "base",
+     "title": "Контур этажа, лестницы",
+     "locked": true
+    },
+    {
+     "id": "partitions",
+     "title": "Перегородки зон"
+    },
+    {
+     "id": "labels",
+     "title": "Подписи зон"
+    }
+   ]
+  },
+  {
+   "id": "floor-m1-b",
+   "title": "−1 этаж (малый)",
+   "file": "floor-m1-b.svg",
+   "viewBox": [
+    573,
+    1592,
+    278,
+    166
+   ],
+   "groups": [
+    {
+     "id": "base",
+     "title": "Контур этажа, лестницы",
+     "locked": true
+    }
+   ]
+  }
+ ]
+}

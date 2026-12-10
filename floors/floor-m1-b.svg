@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="573 1592 278 166" width="278" height="166" data-rev="2">
+  <title>−1 этаж (малый)</title>
+  <g id="base" data-title="Контур этажа, лестницы">
+<path d="M597,1616.5L714,1616.5L714,1683.5L826.5,1683.5L826.5,1733L597,1733Z" fill="#F5FBFF" stroke="none"/>
+<path d="M597,1616.5L714,1616.5L714,1683.5L826.5,1683.5L826.5,1733L597,1733Z" fill="none" stroke="#7D95B0" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10"/>
+<path d="M714,1683.5L714,1733M728,1683.5L728,1733M741.5,1683.5L741.5,1733M756,1683.5L756,1733M770,1683.5L770,1733M784,1683.5L784,1733M798,1683.5L798,1733M812,1683.5L812,1733M826.5,1683.5L826.5,1733" fill="none" stroke="#7D95B0" stroke-width="3.2"/>
+  </g>
+  <g id="walkable" data-title="Проходимая область (для навигации)" data-role="walkable" display="none">
+    <path d="M597,1616.5L714,1616.5L714,1683.5L826.5,1683.5L826.5,1733L597,1733Z" data-for="base" fill="#00ff00" stroke="none"/>
+  </g>
+</svg>
