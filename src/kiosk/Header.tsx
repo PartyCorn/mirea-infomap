@@ -5,17 +5,13 @@ import { useEvents } from '../core/schedule';
 import { pointTitle } from '../map/nav';
 import { openEvent } from './actions';
 import { secretTap } from './secret';
+import mireaLogo from '../assets/mirea-logo.png';
 
 export function Logo({ size = 44 }: { size?: number }) {
   const logoId = useStore((s) => s.project.event.logoAssetId);
   const asset = useStore((s) => (logoId ? s.project.assets[logoId] : undefined));
-  if (asset) return <img src={asset.data} width={size} height={size} alt="" draggable={false} style={{ objectFit: 'contain', borderRadius: size * 0.22 }} />;
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <rect width="48" height="48" rx="11" fill="#0B3F8F" />
-      <path d="M10 28c4-9 14-13 28-12M10 34c5-8 15-11 28-9M13 40c5-6 14-8 22-7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
+  const src = asset?.data ?? mireaLogo;
+  return <img src={src} width={size} height={size} alt="" draggable={false} style={{ objectFit: 'contain', borderRadius: size * 0.22 }} />;
 }
 
 export function Header() {

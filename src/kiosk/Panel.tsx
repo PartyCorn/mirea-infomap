@@ -5,7 +5,6 @@ import { store, useStore, type PanelTab } from '../core/store';
 import { filterTabs, isActual, useEvents, type EventView } from '../core/schedule';
 import { floorTitle, pointTitle } from '../map/nav';
 import { openEvent, openPartner, routeToEvent, showPoint, routeTo } from './actions';
-import { Logo as HeaderLogo } from './Header';
 import type { Partner } from '../core/types';
 
 const TABS: Array<{ id: PanelTab; label: string; icon: string }> = [
@@ -152,7 +151,8 @@ function DirectionsTab() {
 function Logo({ p, size = 48 }: { p: Partner; size?: number }) {
   const asset = useStore((s) => (p.assetId ? s.project.assets[p.assetId] : undefined));
   if (asset) return <img className="k-plogo" src={asset.data} alt={p.name} width={size} height={size} draggable={false} />;
-  return <HeaderLogo size={size} />;
+  const mono = p.name.split(/\s+/).slice(0, 2).map((w) => w.trim()[0] ?? '').join('').toUpperCase();
+  return <span className="k-plogo text" style={{ width: size, height: size, fontSize: Math.round(size * 0.34) }} aria-hidden="true">{mono}</span>;
 }
 
 function CareerTab() {

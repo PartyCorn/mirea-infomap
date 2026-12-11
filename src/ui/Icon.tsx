@@ -17,6 +17,7 @@ const CUSTOM: Record<string, string[]> = {
   vk: ['M3 7c.3 5.5 3 9 8 9h1.5v-3c1.7.2 2.9 1.4 3.6 3H19c-.8-2.3-2-3.6-3-4.2 1-.6 2.4-2 2.8-4.8h-2.4c-.4 1.7-1.6 3.1-2.9 3.3V7h-2.3v5.2C9.8 11.8 8.6 9.7 8.5 7z'],
   wcMan: ['M12 3.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z', 'M8.6 8.4h6.8l-.7 5.2h-2.2v7.2h-1.2v-7.2H9.3z'],
   wcWoman: ['M12 3.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z', 'M9 8.4h6l2.4 8.6H6.6z', 'M11.4 17h1.2v3.4h-1.2z'],
+  stairs: ['M3 20h5v-5h5v-5h5V5h3'],
 };
 
 /** старые имена проекта → иконки lucide */
@@ -30,7 +31,7 @@ const ALIAS: Record<string, string> = {
   grad: 'GraduationCap', case: 'Briefcase', gear: 'Settings', list: 'List', view: 'Eye', power: 'Power',
   undo: 'Undo2', redo: 'Redo2', multi: 'MousePointerSquareDashed', frame: 'Frame',
   distribute: 'BetweenHorizontalEnd', flip: 'FlipHorizontal', warn: 'TriangleAlert', fresh: 'FilePlus2',
-  info: 'Info', globe: 'Globe', video: 'Video', tg: 'Send', door: 'DoorOpen', stairs: 'StairsArrowUpRight',
+  info: 'Info', globe: 'Globe', video: 'Video', tg: 'Send', door: 'DoorOpen',
   canteen: 'Utensils', wcPair: 'Toilet', register: 'ClipboardCheck', commission: 'UserCheck',
   institute: 'Network', career: 'Briefcase', technopark: 'Building2', upbringing: 'HeartHandshake',
   military: 'Shield', union: 'Star', people: 'Users', alignL: 'AlignLeft', alignH: 'AlignCenter',

@@ -8,7 +8,7 @@ import { eventsAt, useEvents } from '../core/schedule';
 import { clearRoute, herePoint, quickGo, quickGoIcon, routeFrom, routeTo } from './actions';
 
 /** подвиды туалетов: по тапу раскрываются отдельные кнопки */
-const WC_SUBS: Array<[string, string]> = [['wcMan', 'Мужской'], ['wcWoman', 'Женский'], ['wcPair', 'Унисекс']];
+const WC_SUBS: Array<[string, string]> = [['wcMan', 'Мужской'], ['wcWoman', 'Женский'], ['wcPair', 'Общий']];
 
 export function QuickChips() {
   const quick = useStore((s) => s.project.quick);

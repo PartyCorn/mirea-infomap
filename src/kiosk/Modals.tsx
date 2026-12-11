@@ -11,6 +11,7 @@ const close = () => store.openModal(null);
 
 export function RegistrationModal() {
   const r = useStore((s) => s.project.registration);
+  const [qr, setQr] = useState<number | null>(null);
   return (
     <div className="modal-back kiosk-modal corner" onClick={close}>
       <div className="k-reg" role="dialog" aria-modal="true" aria-label={r.title} onClick={(e) => e.stopPropagation()}>
@@ -30,7 +31,19 @@ export function RegistrationModal() {
               <div><small>Сайт приёмной комиссии</small><code>{bare(r.siteUrl)}</code><code>{r.phone}</code><code>{r.email}</code></div>
             </div>
           </div>
-          {r.links.length > 0 && <div className="k-reg-links">{r.links.map((l, i) => <div key={i}><b>{l.title}</b><code>{bare(l.url)}</code></div>)}</div>}
+          {r.links.length > 0 && (
+            <div className="k-reg-links">
+              {r.links.map((l, i) => (
+                <div key={i} className="k-reg-link">
+                  <span><b>{l.title}</b><code>{bare(l.url)}</code></span>
+                  <button className={'k-reg-qrbtn' + (qr === i ? ' on' : '')} aria-label="Показать QR" aria-expanded={qr === i} onClick={() => setQr(qr === i ? null : i)}>
+                    <Icon name="qr" size={16} />
+                  </button>
+                  {qr === i && <span className="k-reg-linkqr"><Qr text={l.url} size="5.4rem" /></span>}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
