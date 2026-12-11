@@ -79,7 +79,7 @@ export function PointCard() {
     <div className="k-point">
       <div className="k-point-head">
         {code && <span className="k-code">{code}</span>}
-        <div><b>{partner ? partner.name : it && code ? it.name : pt.title}</b><small>{zone}</small></div>
+        <div><b>{it && code ? it.name : pt.title}</b><small>{zone}</small></div>
         <button className="k-x" aria-label="Закрыть" onClick={close}><Icon name="close" size={20} /></button>
       </div>
       {evt && (

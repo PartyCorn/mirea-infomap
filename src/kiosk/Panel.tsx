@@ -128,7 +128,7 @@ function DirectionsTab() {
         <h2>Образовательные программы</h2>
         {dir.groups.map((g) => (
           <section key={g.id} className="k-group">
-            <div className="k-group-head"><h4>{g.title}</h4></div>
+            {g.title.trim() ? <div className="k-group-head"><h4>{g.title}</h4></div> : null}
             <div className="k-programs">{g.programs.map((p) => <button key={p} onClick={() => pick(p)}>{p}</button>)}</div>
           </section>
         ))}
@@ -152,7 +152,8 @@ function DirectionsTab() {
 function Logo({ p, size = 48 }: { p: Partner; size?: number }) {
   const asset = useStore((s) => (p.assetId ? s.project.assets[p.assetId] : undefined));
   if (asset) return <img className="k-plogo" src={asset.data} alt={p.name} width={size} height={size} draggable={false} />;
-  const mono = p.name.split(/\s+/).slice(0, 2).map((w) => w.trim()[0] ?? '').join('').toUpperCase();
+  const words = p.name.trim().split(/\s+/).filter(Boolean);
+  const mono = words.slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
   return <span className="k-plogo text" style={{ width: size, height: size, fontSize: Math.round(size * 0.34) }} aria-hidden="true">{mono}</span>;
 }
 

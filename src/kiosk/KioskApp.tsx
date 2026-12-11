@@ -6,14 +6,13 @@ import { store, useStore } from '../core/store';
 import { Header, TopPills } from './Header';
 import { FloorSwitch, PointCard, QuickChips, RouteBar, RouteCard } from './MapOverlays';
 import { Panel } from './Panel';
-import { Picker, QrModal, RegistrationModal } from './Modals';
+import { Picker, QrModal } from './Modals';
 import { PinPad } from './PinPad';
 import { enterEditor } from './secret';
 import { fmtMin, useClock } from '../core/time';
 
 function BottomBar() {
   const links = useStore((s) => s.project.links);
-  const reg = useStore((s) => s.project.registration);
   return (
     <div className="k-bottom">
       <div className="k-links">
@@ -23,7 +22,6 @@ function BottomBar() {
           </button>
         ))}
       </div>
-      <button className="k-register" onClick={() => store.openModal({ type: 'registration' })}><Icon name="qr" size={22} />{reg.title}</button>
     </div>
   );
 }
@@ -76,7 +74,6 @@ export function KioskApp() {
         <div className="k-br">{hasCard ? <PointCard /> : <RouteCard />}<RouteBar /></div>
       </section>
       {ui.panelOpen && <Panel />}
-      {m?.type === 'registration' && <RegistrationModal />}
       {m?.type === 'qr' && <QrModal title={m.title} url={m.url} />}
       {m?.type === 'picker' && <Picker which={m.which} />}
       {m?.type === 'pin' && <PinPad />}

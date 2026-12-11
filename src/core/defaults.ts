@@ -71,7 +71,7 @@ export const defaultCareer = (): Career => ({
     { id: 'p-vk', name: 'VK', abbr: 'VK', color: '#0077FF', zone: 'Левое крыло', itemId: 'stand-vk' },
     { id: 'p-samsung', name: 'Samsung', abbr: 'SMG', color: '#1428A0', zone: 'Левое крыло', itemId: 'stand-samsung' },
     { id: 'p-krok', name: 'КРОК', abbr: 'К', color: '#0E9F6E', zone: 'Левое крыло', itemId: 'stand-krok' },
-    { id: 'p-1c', name: 'Фирма «1С»', abbr: '1С', color: '#D9261C', zone: 'Центр холла', itemId: 'stand-1c' },
+    { id: 'p-1c', name: '1С', abbr: '1С', color: '#D9261C', zone: 'Центр холла', itemId: 'stand-1c' },
     { id: 'p-rt', name: 'Ростелеком', abbr: 'Р', color: '#7B3FE4', zone: 'Правое крыло', itemId: 'stand-rt' },
     { id: 'p-rosatom', name: 'Росатом', abbr: '⦿', color: '#0A84C6', zone: 'Левое крыло', itemId: 'stand-rosatom' },
   ],

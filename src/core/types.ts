@@ -153,7 +153,7 @@ export interface DirectionGroup { id: string; title: string; programs: string[];
 export interface Institute { id: string; abbr: string; title: string; color: string; url?: string }
 export interface Directions { groups: DirectionGroup[]; institutes: Institute[] }
 
-export interface Partner { id: string; name: string; abbr: string; color: string; zone: string; /** метка стенда на карте */ itemId?: string; assetId?: string; about?: string }
+export interface Partner { id: string; name: string; abbr: string; color: string; zone: string; /** метка стенда на карте */ itemId?: string; assetId?: string; about?: string; /** название правилось вручную и больше не следует за стендом */ nameCustom?: boolean }
 export interface Career { professions: string[]; partners: Partner[] }
 
 export interface QuickChip { id: string; label: string; icon: string; /** тег метки или часть названия места */ match: string }

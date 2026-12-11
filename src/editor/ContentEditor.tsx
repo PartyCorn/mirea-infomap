@@ -3,17 +3,17 @@ import { Icon } from '../ui/Icon';
 import { IconPick } from '../ui/IconPick';
 import { Add, Area, Card, Del, move, Pick, Text } from './forms';
 import { store, uid, useStore } from '../core/store';
-import { partnerView } from '../core/career';
+import { partnerView, parsePartnerName } from '../core/career';
 import { fileToAsset } from '../core/io';
-import { listPoints, floorTitle } from '../map/nav';
+import { listPoints, floorTitle, pointTitle } from '../map/nav';
 import type { DirectionGroup, Institute, Partner, Project, QuickChip, SocialLink } from '../core/types';
 
 const edit = (fn: (p: Project) => Project) => store.commit(fn);
-type Sub = 'event' | 'directions' | 'career' | 'registration';
+type Sub = 'event' | 'directions' | 'career';
 
 export function ContentEditor() {
   const [sub, setSub] = useState<Sub>('event');
-  const tabs: Array<[Sub, string]> = [['event', 'Мероприятие'], ['directions', 'Направления'], ['career', 'Карьера и партнёры'], ['registration', 'Регистрация']];
+  const tabs: Array<[Sub, string]> = [['event', 'Мероприятие'], ['directions', 'Направления'], ['career', 'Карьера и партнёры']];
   return (
     <div className="content-ed">
       <div className="seg wide">{tabs.map(([k, t]) => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{t}</button>)}</div>
@@ -21,7 +21,6 @@ export function ContentEditor() {
         {sub === 'event' && <EventTab />}
         {sub === 'directions' && <DirectionsEd />}
         {sub === 'career' && <CareerEd />}
-        {sub === 'registration' && <RegistrationEd />}
       </div>
     </div>
   );
@@ -138,11 +137,16 @@ function CareerEd() {
   const project = useStore((s) => s.project);
   const file = useRef<HTMLInputElement>(null);
   const target = useRef('');
+  const [openId, setOpenId] = useState<string | null>(null);
   const setP = (id: string, patch: Partial<Partner>) => edit((pr) => ({ ...pr, career: { ...pr.career, partners: pr.career.partners.map((x) => (x.id === id ? { ...x, ...patch } : x)) } }));
   const pts = listPoints(project).filter((p) => p.itemId);
 
-  /** связь с меткой стенда: в проект пишется только привязка, остальное всегда берётся с карты */
-  const link = (pt: Partner, itemId: string) => setP(pt.id, { itemId: itemId || undefined });
+  /** связь со стендом: имя берётся с карты (без «стенд»/«компания»), остальное всегда читается с метки */
+  const link = (pt: Partner, itemId: string) => {
+    if (!itemId) { setP(pt.id, { itemId: undefined }); return; }
+    const it = project.items.find((i) => i.id === itemId);
+    setP(pt.id, { itemId, name: it ? parsePartnerName(pointTitle(it)) || pt.name : pt.name, nameCustom: false });
+  };
 
   return (
     <>
@@ -150,32 +154,46 @@ function CareerEd() {
         <Area value={career.professions.join('\n')} rows={5} onCommit={(v) => edit((pr) => ({ ...pr, career: { ...pr.career, professions: v.split('\n').map((x) => x.trim()).filter(Boolean) } }))} />
         <p className="muted">По одной профессии в строке.</p>
       </Card>
-      <Card title="Стенды партнёров" actions={<Add label="Партнёр" onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: [...pr.career.partners, { id: uid(), name: 'Компания', abbr: 'К', color: '#0B3F8F', zone: '' }] } }))} />}>
-        <p className="muted">Свяжите стенд с меткой на карте — название, буквы, цвет, крыло и логотип берутся с карты и не сохраняются копией: переименовали стенд на карте — партнёр подтянется сам. Вручную правится только «О компании».</p>
-        {career.partners.map((pt) => {
-          const stand = pt.itemId ? project.items.find((i) => i.id === pt.itemId) : undefined;
-          const v = stand ? partnerView(project, pt) : pt;
+      <Card title="Стенды партнёров" actions={<Add label="Партнёр" onClick={() => {
+        const id = uid();
+        edit((pr) => ({ ...pr, career: { ...pr.career, partners: [...pr.career.partners, { id, name: '', abbr: 'К', color: '#0B3F8F', zone: '' }] } }));
+        setOpenId(id);
+      }} />}>
+        <p className="muted">Выберите стенд на карте — буквы, цвет, крыло и логотип подтянутся с метки вживую. Название можно поправить вручную: после этого оно перестанет следовать за стендом. Стрелки меняют порядок в списке.</p>
+        {career.partners.map((pt, i) => {
+          const stand = pt.itemId ? project.items.find((x) => x.id === pt.itemId) : undefined;
+          const v = partnerView(project, pt);
+          const open = openId === pt.id;
           return (
             <div className="sub" key={pt.id}>
-              <div className="row5">
-                <Pick label="Метка стенда на карте" value={pt.itemId ?? ''} onChange={(x) => link(pt, x)} options={[['', '— не выбрано —'], ...pts.map((q) => [q.itemId!, `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
+              <div className="prow">
+                <span className="mini-pair">
+                  <button className="mini" aria-label="Выше" disabled={i === 0} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, -1) } }))}><Icon name="up" size={16} /></button>
+                  <button className="mini" aria-label="Ниже" disabled={i === career.partners.length - 1} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, 1) } }))}><Icon name="down" size={16} /></button>
+                </span>
+                <Text label="Название" value={v.name} placeholder="Название компании" onCommit={(x) => setP(pt.id, { name: x, nameCustom: true })} />
+                <Pick label="Стенд" value={pt.itemId ?? ''} onChange={(x) => link(pt, x)} options={[['', '— не выбрано —'], ...pts.map((q) => [q.itemId!, `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
+                <button className="mini" aria-label={open ? 'Свернуть' : 'Подробнее'} aria-expanded={open} onClick={() => setOpenId(open ? null : pt.id)}><Icon name={open ? 'up' : 'down'} size={18} /></button>
                 <Del onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: pr.career.partners.filter((x) => x.id !== pt.id) } }))} />
               </div>
-              {stand ? (
-                <p className="muted partner-derived"><b>{v.name}</b> · {v.abbr} · {v.zone || 'крыло не указано'} · <span style={{ color: v.color }}>■</span> цвет метки — всё с карты</p>
-              ) : (
-                <div className="row5">
-                  <Text label="Название" value={pt.name} onCommit={(x) => setP(pt.id, { name: x })} />
-                  <Text label="Буквы в логотипе" value={pt.abbr} onCommit={(x) => setP(pt.id, { abbr: x })} />
-                  <label className="f"><span>Цвет</span><input type="color" value={pt.color} onChange={(e) => setP(pt.id, { color: e.target.value })} /></label>
-                  <Text label="Где (текст)" value={pt.zone} onCommit={(x) => setP(pt.id, { zone: x })} />
-                </div>
+              {open && (
+                <>
+                  {stand ? (
+                    <p className="muted partner-derived">{v.abbr} · {v.zone || 'крыло не указано'} · <span style={{ color: v.color }}>■</span> цвет метки — всё с карты</p>
+                  ) : (
+                    <div className="row5">
+                      <Text label="Буквы в логотипе" value={pt.abbr} onCommit={(x) => setP(pt.id, { abbr: x })} />
+                      <label className="f"><span>Цвет</span><input type="color" value={pt.color} onChange={(e) => setP(pt.id, { color: e.target.value })} /></label>
+                      <Text label="Где (текст)" value={pt.zone} onCommit={(x) => setP(pt.id, { zone: x })} />
+                    </div>
+                  )}
+                  <Area label="О компании (необязательно)" rows={2} value={pt.about ?? ''} onCommit={(x) => setP(pt.id, { about: x || undefined })} />
+                  {!stand && (
+                    <div className="btn-row"><button className="btn" onClick={() => { target.current = pt.id; file.current?.click(); }}><Icon name="upload" size={18} />Логотип-картинка…</button>{pt.assetId && <button className="btn" onClick={() => setP(pt.id, { assetId: undefined })}>Убрать картинку</button>}</div>
+                  )}
+                  {v.assetId && project.assets[v.assetId] && <img className="prev" src={project.assets[v.assetId].data} alt={`Логотип ${v.name}`} />}
+                </>
               )}
-              <Area label="О компании (необязательно)" rows={2} value={pt.about ?? ''} onCommit={(x) => setP(pt.id, { about: x || undefined })} />
-              {!stand && (
-                <div className="btn-row"><button className="btn" onClick={() => { target.current = pt.id; file.current?.click(); }}><Icon name="upload" size={18} />Логотип-картинка…</button>{pt.assetId && <button className="btn" onClick={() => setP(pt.id, { assetId: undefined })}>Убрать картинку</button>}</div>
-              )}
-              {v.assetId && project.assets[v.assetId] && <img className="prev" src={project.assets[v.assetId].data} alt={`Логотип ${v.name}`} />}
             </div>
           );
         })}
@@ -185,32 +203,3 @@ function CareerEd() {
   );
 }
 
-function RegistrationEd() {
-  const r = useStore((s) => s.project.registration);
-  const up = (patch: Partial<typeof r>) => edit((pr) => ({ ...pr, registration: { ...pr.registration, ...patch } }));
-  return (
-    <>
-      <Card title="Левая часть окна">
-        <Text label="Заголовок (и название кнопки)" wide value={r.title} onCommit={(v) => up({ title: v })} />
-        <Area label="Текст" value={r.text} onCommit={(v) => up({ text: v })} />
-        <Text label="Заголовок списка" wide value={r.listTitle} onCommit={(v) => up({ listTitle: v })} />
-        <Area label="Пункты списка (по одному в строке)" value={r.items.join('\n')} onCommit={(v) => up({ items: v.split('\n').map((x) => x.trim()).filter(Boolean) })} />
-        <div className="fields3"><Text label="Подпись QR" value={r.qrTitle} onCommit={(v) => up({ qrTitle: v })} /><Text label="Адрес QR" value={r.qrUrl} onCommit={(v) => up({ qrUrl: v })} /></div>
-      </Card>
-      <Card title="Синяя панель">
-        <Text label="Заголовок" wide value={r.panelTitle} onCommit={(v) => up({ panelTitle: v })} />
-        <Text label="Адрес" wide value={r.address} onCommit={(v) => up({ address: v })} />
-        <div className="fields3"><Text label="Сайт (QR)" value={r.siteUrl} onCommit={(v) => up({ siteUrl: v })} /><Text label="Телефон" value={r.phone} onCommit={(v) => up({ phone: v })} /><Text label="Почта" value={r.email} onCommit={(v) => up({ email: v })} /></div>
-        <h4>Ссылки справа</h4>
-        {r.links.map((l, i) => (
-          <div className="row3" key={i}>
-            <Text label="Название" value={l.title} onCommit={(v) => up({ links: r.links.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
-            <Text label="Адрес" value={l.url} onCommit={(v) => up({ links: r.links.map((x, j) => (j === i ? { ...x, url: v } : x)) })} />
-            <Del onClick={() => up({ links: r.links.filter((_, j) => j !== i) })} />
-          </div>
-        ))}
-        <Add label="Ссылка" onClick={() => up({ links: [...r.links, { title: 'Ссылка', url: 'https://' }] })} />
-      </Card>
-    </>
-  );
-}

@@ -49,7 +49,9 @@ export function normalizeProject(p: Project): Project {
   const legacy = (p.schema ?? 1) < 3;
   const careerIn = p.career ?? (legacy ? { professions: [], partners: [] } : d.career);
   /** партнёр живёт своим стендом: метку удалили — записи о компании не остаётся */
-  const partners = careerIn.partners.filter((x) => !x.itemId || items.some((i) => i.id === x.itemId));
+  const partners = careerIn.partners
+    .filter((x) => !x.itemId || items.some((i) => i.id === x.itemId))
+    .map((x) => ({ ...x, nameCustom: x.nameCustom ?? false }));
   const alive = new Set(partners.map((x) => x.id));
   const scheduleIn = p.schedule ?? (legacy ? [] : d.schedule);
   return {

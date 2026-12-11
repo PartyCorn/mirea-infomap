@@ -12,7 +12,7 @@ export { uid };
 export type Mode = 'view' | 'edit';
 export type EditorSection = 'map' | 'schedule' | 'content' | 'settings';
 export type PanelTab = 'program' | 'directions' | 'career';
-export type Modal = null | { type: 'registration' } | { type: 'qr'; title: string; url: string } | { type: 'pin' } | { type: 'picker'; which: 'from' | 'to' };
+export type Modal = null | { type: 'qr'; title: string; url: string } | { type: 'pin' } | { type: 'picker'; which: 'from' | 'to' };
 
 export interface KioskUi {
   panelOpen: boolean;

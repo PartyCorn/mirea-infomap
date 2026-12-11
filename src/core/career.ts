@@ -8,17 +8,33 @@ function standAssetId(it: Item): string | undefined {
   return ic && ic.startsWith('asset:') ? ic.slice(6) : undefined;
 }
 
+/** «Стенд VK», «Компания КРОК» → «VK», «КРОК»: служебные слова из названия убираются */
+export const parsePartnerName = (s: string): string =>
+  s.split(/\s+/)
+    .filter((w) => !/^(стенд|компани)/i.test(w.replace(/^[«"'(\[]+|[»"'),.:;]+$/g, '')))
+    .join(' ')
+    .trim();
+
 /**
- * У связанного партнёра всё берётся со стенда на карте (название, буквы, цвет, крыло, логотип) —
- * в проекте хранится только привязка и «О компании». Стенд всегда важнее сохранённой копии.
+ * У связанного партнёра аббревиатура, цвет, крыло и логотип всегда читаются с метки стенда —
+ * в проекте хранится только привязка, «О компании» и имя. Имя следует за стендом,
+ * пока его не поправили вручную (nameCustom).
  */
 export function partnerView(project: Project, p: Partner): Partner {
   const it = p.itemId ? project.items.find((i) => i.id === p.itemId) : undefined;
   if (!it) return p;
-  const label = (it.marker?.label || it.name).trim();
-  const words = label.split(/\s+/);
-  const abbr = (words.length > 1 ? words.map((w) => w[0]).join('') : label).toUpperCase().slice(0, 5);
-  return { ...p, name: pointTitle(it), abbr: abbr || p.abbr, color: it.marker?.color ?? p.color, zone: it.zone ?? p.zone, assetId: standAssetId(it) ?? p.assetId };
+  const parsed = parsePartnerName(pointTitle(it));
+  const standName = parsed || p.name || 'Партнёр';
+  const words = standName.split(/\s+/).filter(Boolean);
+  const abbr = (words.length > 1 ? words.map((w) => w[0]).join('') : standName).toUpperCase().slice(0, 5);
+  return {
+    ...p,
+    name: p.nameCustom ? p.name || standName : standName,
+    abbr: abbr || p.abbr,
+    color: it.marker?.color ?? p.color,
+    zone: it.zone ?? p.zone,
+    assetId: standAssetId(it) ?? p.assetId,
+  };
 }
 
 export const partnerViews = (project: Project): Partner[] => project.career.partners.map((p) => partnerView(project, p));

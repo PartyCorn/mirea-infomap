@@ -250,6 +250,8 @@ button:disabled.mini { opacity: .3; }
 .fields3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0; }
 .row3, .row4, .row5 { display: grid; gap: 10px; align-items: end; margin: 8px 0; }
 .row3 { grid-template-columns: 1fr 1.4fr auto; } .row4 { grid-template-columns: 1fr 1fr 1fr auto; } .row5 { grid-template-columns: .8fr 1.6fr .5fr 1.2fr auto; }
+/* компактная строка партнёра: порядок · имя · стенд · подробности · удалить */
+.prow { display: grid; grid-template-columns: auto 1.1fr 1.5fr auto auto; gap: 10px; align-items: end; }
 .row-head { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
 .sub { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
 .chip-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 6px 0; }
