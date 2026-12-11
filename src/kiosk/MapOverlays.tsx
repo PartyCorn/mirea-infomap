@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { store, useStore } from '../core/store';
+import { partnerView } from '../core/career';
 import { viewApi } from '../map/MapCanvas';
 import { floorTitle, isPoint, pointFromItem, pointTitle, type NavPoint, type Route } from '../map/nav';
 import { focusRoute } from '../map/routing';
@@ -67,7 +68,8 @@ export function PointCard() {
   const pt: NavPoint | null = it && isPoint(it) ? pointFromItem(it) : placeSel;
   const id = it?.id ?? placeSel?.placeId;
   const info = useMemo(() => (id ? eventsAt(events, id) : null), [events, id]);
-  const partner = it ? project.career.partners.find((p) => p.itemId === it.id) : undefined;
+  const raw = it ? project.career.partners.find((p) => p.itemId === it.id) : undefined;
+  const partner = raw && partnerView(project, raw);
   if (!pt) return null;
   const evt = info?.live ?? info?.next;
   const zone = it?.zone ? `${floorTitle(pt.floorId)}, ${it.zone}` : floorTitle(pt.floorId);

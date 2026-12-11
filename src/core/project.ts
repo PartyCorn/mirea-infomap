@@ -47,14 +47,19 @@ export function normalizeProject(p: Project): Project {
   }
   // проект старого формата (без контента мероприятия) получает пустую основу вместо демо-данных
   const legacy = (p.schema ?? 1) < 3;
+  const careerIn = p.career ?? (legacy ? { professions: [], partners: [] } : d.career);
+  /** партнёр живёт своим стендом: метку удалили — записи о компании не остаётся */
+  const partners = careerIn.partners.filter((x) => !x.itemId || items.some((i) => i.id === x.itemId));
+  const alive = new Set(partners.map((x) => x.id));
+  const scheduleIn = p.schedule ?? (legacy ? [] : d.schedule);
   return {
     ...p, schema: SCHEMA, rev: DATA_REV, floorOrder: order, floors, items,
     settings: { ...d.settings, ...(p.settings ?? {}) },
     event: p.event ?? d.event,
     categories: p.categories ?? d.categories,
-    schedule: p.schedule ?? (legacy ? [] : d.schedule),
+    schedule: scheduleIn.map((e) => (e.partnerId && !alive.has(e.partnerId) ? { ...e, partnerId: undefined } : e)),
     directions: p.directions ?? (legacy ? { groups: [], institutes: [] } : d.directions),
-    career: p.career ?? (legacy ? { professions: [], partners: [] } : d.career),
+    career: { ...careerIn, partners },
     quick: p.quick ?? d.quick,
     links: p.links ?? d.links,
     registration: p.registration ?? d.registration,

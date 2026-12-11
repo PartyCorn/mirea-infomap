@@ -215,25 +215,30 @@
 /* панель разработчика (без --kiosk) и симуляция времени */
 .k-dock { position: absolute; left: 5.6rem; bottom: 5.4rem; white-space: nowrap; z-index: 50; display: flex; align-items: center; gap: .6rem; padding: .35rem .5rem; background: rgba(15,27,51,.92); border-radius: 1.2rem; color: #fff; box-shadow: 0 .3rem 1.4rem rgba(0,0,0,.3); }
 .k-dock > button { display: flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: 0 1rem; border-radius: .9rem; background: rgba(255,255,255,.14); font-weight: 600; font-size: .85rem; }
-.simbar { display: flex; align-items: center; gap: .5rem; }
+/* симуляция времени: переключатель + точный ввод и шаги, без слайдера */
+.simbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .simbar button { border: 0; font: inherit; color: inherit; cursor: pointer; }
-.sim-toggle { display: flex; align-items: center; gap: .45rem; min-height: 2.6rem; padding: 0 .9rem; border-radius: .85rem; background: rgba(255,255,255,.14); font-weight: 600; font-size: .85rem; }
-.sim-toggle.on { background: var(--orange); color: #fff; }
-.sim-time { font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 700; min-width: 3.6rem; text-align: center; padding: .15rem .45rem; border-radius: .6rem; background: rgba(255,255,255,.12); }
-.simbar input[type=range] { width: 8.5rem; accent-color: var(--orange); }
-.sim-btn { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: .85rem; background: rgba(255,255,255,.14); }
-.sim-speeds { display: flex; gap: .2rem; padding: .2rem; border-radius: .85rem; background: rgba(255,255,255,.1); }
-.sim-speeds button { min-height: 2.2rem; padding: 0 .6rem; border-radius: .6rem; background: transparent; font-size: .8rem; font-weight: 700; opacity: .8; }
-.sim-speeds button.on { background: var(--orange); color: #fff; opacity: 1; }
+.sim-sw { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.sim-sw > span { white-space: nowrap; }
+.sim-time { display: inline-flex; align-items: center; justify-content: center; min-width: 66px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sim-input { font: inherit; font-size: 14px; min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.simbar .sim-btn { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.simbar .sim-btn:hover { background: #f3f7fd; }
+.sim-speeds { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.sim-speeds button { min-height: 40px; padding: 0 12px; border: 0; border-right: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 13px; color: var(--ink); }
+.sim-speeds button:last-child { border-right: 0; }
+.sim-speeds button.on { background: #e6efff; color: var(--brand-d); }
+.sim-real { color: var(--muted); font-size: 13px; }
 
-/* симуляция в настройках: светлая карточка */
-.simbar:not(.compact) { flex-wrap: wrap; gap: .6rem; padding: .7rem .9rem; background: #f3f6fc; border: 1px solid var(--line); border-radius: 1rem; color: var(--ink); }
-.simbar:not(.compact) .sim-toggle, .simbar:not(.compact) .sim-btn { background: #fff; border: 1px solid var(--line); color: var(--ink); box-shadow: 0 1px 2px rgba(15,27,51,.05); }
-.simbar:not(.compact) .sim-time { background: #fff; border: 1px solid var(--line); }
-.simbar:not(.compact) .sim-speeds { background: #e7edf9; border: 1px solid var(--line); }
-.simbar:not(.compact) .sim-speeds button { color: var(--ink); }
-.simbar:not(.compact) .sim-toggle.on, .simbar:not(.compact) .sim-speeds button.on { background: var(--orange); border-color: transparent; color: #fff; }
-.simbar:not(.compact) input[type=range] { width: 11rem; }
+/* тот же виджет в тёмном доке киоска */
+.simbar.compact { max-width: 30rem; }
+.simbar.compact .sim-time, .simbar.compact .sim-input, .simbar.compact .sim-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); color: #fff; }
+.simbar.compact .sim-input { color-scheme: dark; }
+.simbar.compact .sim-speeds { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
+.simbar.compact .sim-speeds button { background: transparent; color: rgba(255,255,255,.85); border-color: rgba(255,255,255,.2); }
+.simbar.compact .sim-speeds button.on { background: var(--orange); color: #fff; }
+.simbar.compact .switch:not(.on) { background: rgba(255,255,255,.3); }
+.simbar.compact .sim-real { color: rgba(255,255,255,.6); font-size: 12px; }
 
 html.is-kiosk, html.is-kiosk * { cursor: none !important; }
 
@@ -245,6 +250,5 @@ html.is-kiosk, html.is-kiosk * { cursor: none !important; }
 }
 
 .k-dock-pop { position: absolute; left: 0; bottom: calc(100% + .6rem); padding: .6rem .7rem; background: rgba(15,27,51,.96); border-radius: 1.1rem; box-shadow: 0 .6rem 2rem rgba(0,0,0,.35); animation: pop-bl .16s ease; transform-origin: left bottom; }
-.simbar.compact { flex-wrap: wrap; max-width: 24rem; }
 .k-sheet .k-badge { align-self: flex-start; }
 .k-end > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; text-align: left; flex: 1; } .k-end small { font-size: .62rem; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; } .k-end b { display: block; }

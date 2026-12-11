@@ -7,6 +7,7 @@ import { PRESETS, type Preset } from '../map/markerIcons';
 import { floorLevel, floorOrder, floorTitle, placeDefs } from '../map/nav';
 import { addFloor, addItem, addPlace, align, askConfirm, defaultFrame, deleteFloor, deletePlace, moveFloor, patchPlace, replaceFloorSvg, setFloor, setGroupCfg, deleteAssets, distribute, duplicateItems, linkConnectors, patchItems, removeItems, reorder, replaceAsset, store, toggleGroup, uid, unlinkConnectors, useStore } from '../core/store';
 import { fileToAsset } from '../core/io';
+import { partnerView } from '../core/career';
 import { viewApi } from '../map/MapCanvas';
 import { round1 } from '../core/geometry';
 
@@ -471,9 +472,10 @@ const TAGS: Array<[string, string]> = [['', 'нет'], ['wc', 'Туалет'], [
 
 function LinkSection({ item }: { item: Item }) {
   const schedule = useStore((s) => s.project.schedule);
-  const partners = useStore((s) => s.project.career.partners);
+  const project = useStore((s) => s.project);
   const here = schedule.filter((e) => e.locationId === item.id);
-  const partner = partners.find((p) => p.itemId === item.id);
+  const raw = project.career.partners.find((p) => p.itemId === item.id);
+  const partner = raw && partnerView(project, raw);
   return (
     <>
       <h4>Связи</h4>

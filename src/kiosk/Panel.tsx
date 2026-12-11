@@ -5,6 +5,7 @@ import { store, useStore, type PanelTab } from '../core/store';
 import { filterTabs, isActual, useEvents, type EventView } from '../core/schedule';
 import { floorTitle, pointTitle } from '../map/nav';
 import { openEvent, openPartner, routeToEvent, showPoint, routeTo } from './actions';
+import { partnerView, partnerViews } from '../core/career';
 import type { Partner } from '../core/types';
 
 const TABS: Array<{ id: PanelTab; label: string; icon: string }> = [
@@ -156,16 +157,17 @@ function Logo({ p, size = 48 }: { p: Partner; size?: number }) {
 }
 
 function CareerTab() {
-  const career = useStore((s) => s.project.career);
+  const project = useStore((s) => s.project);
+  const partners = partnerViews(project);
   const floorTitleOf = (p: Partner) => p.zone;
   return (
     <div className="k-tab">
       <div className="k-scroll">
         <h2>Карьерные перспективы в ИТ</h2>
-        <div className="k-chips static">{career.professions.map((p) => <span key={p}>{p}</span>)}</div>
+        <div className="k-chips static">{project.career.professions.map((p) => <span key={p}>{p}</span>)}</div>
         <h2 className="gap">Стенды партнёров</h2>
         <div className="k-partners">
-          {career.partners.map((p) => (
+          {partners.map((p) => (
             <button key={p.id} onClick={() => openPartner(p)}><Logo p={p} /><span><b>{p.name}</b><small>{floorTitleOf(p)}</small></span></button>
           ))}
         </div>
@@ -177,7 +179,8 @@ function CareerTab() {
 function PartnerSheet({ id }: { id: string }) {
   const project = useStore((s) => s.project);
   const events = useEvents();
-  const p = project.career.partners.find((x) => x.id === id);
+  const raw = project.career.partners.find((x) => x.id === id);
+  const p = raw && partnerView(project, raw);
   if (!p) return null;
   const mine = events.filter((e) => e.ev.partnerId === p.id || (p.itemId && e.ev.locationId === p.itemId));
   const loc = p.itemId ? project.items.find((i) => i.id === p.itemId) : undefined;
@@ -200,7 +203,7 @@ function SearchResults({ q }: { q: string }) {
   const n = q.toLowerCase();
   const evs = events.filter((e) => [e.ev.title, e.ev.speaker, e.where, e.cat?.label, ...(e.ev.programs ?? [])].some((s) => s?.toLowerCase().includes(n)));
   const progs = project.directions.groups.flatMap((g) => g.programs).filter((p) => p.toLowerCase().includes(n));
-  const partners = project.career.partners.filter((p) => p.name.toLowerCase().includes(n));
+  const partners = partnerViews(project).filter((p) => p.name.toLowerCase().includes(n));
   const rooms = project.items.filter((i) => !i.hidden && i.marker && ['room', 'badge', 'pill'].includes(i.marker.variant) && (pointTitle(i).toLowerCase().includes(n) || i.name.toLowerCase().includes(n)) && !project.career.partners.some((p) => p.itemId === i.id));
   const nothing = !evs.length && !progs.length && !partners.length && !rooms.length;
   return (

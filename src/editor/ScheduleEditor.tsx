@@ -3,6 +3,7 @@ import { Icon } from '../ui/Icon';
 import { Add, Area, Card, ChipInput, Del, Pick, Select, Text, Time } from './forms';
 import { store, uid, useStore, askConfirm } from '../core/store';
 import { buildEvents } from '../core/schedule';
+import { partnerViews } from '../core/career';
 import { listPoints, resolveRef, floorTitle } from '../map/nav';
 import { parseCsv, toCsv } from '../core/csv';
 import { saveFileAs } from '../core/platform';
@@ -124,7 +125,7 @@ export function ScheduleEditor() {
             <div className="fields3">
               <Pick label="Статус" value={cur.status} onChange={(v) => patchEvent(cur.id, { status: v as ScheduleEvent['status'] })} options={[['normal', 'Обычное'], ['moved', 'Перенос'], ['cancelled', 'Отменено']]} />
               {cur.status === 'moved' && <Text label="Перенесено из" value={cur.movedFrom ?? ''} onCommit={(v) => patchEvent(cur.id, { movedFrom: v || undefined })} />}
-              <Pick label="Партнёр" value={cur.partnerId ?? ''} onChange={(v) => patchEvent(cur.id, { partnerId: v || undefined })} options={[['', '—'], ...project.career.partners.map((p) => [p.id, p.name] as [string, string])]} />
+              <Pick label="Партнёр" value={cur.partnerId ?? ''} onChange={(v) => patchEvent(cur.id, { partnerId: v || undefined })} options={[['', '—'], ...partnerViews(project).map((p) => [p.id, p.name] as [string, string])]} />
             </div>
             <Text label="Спикер / кафедра" wide value={cur.speaker ?? ''} onCommit={(v) => patchEvent(cur.id, { speaker: v || undefined })} />
             <Area label="Описание" value={cur.description ?? ''} onCommit={(v) => patchEvent(cur.id, { description: v || undefined })} />
