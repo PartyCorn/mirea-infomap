@@ -135,7 +135,6 @@ function CareerEd() {
   const project = useStore((s) => s.project);
   const file = useRef<HTMLInputElement>(null);
   const target = useRef('');
-  const [openId, setOpenId] = useState<string | null>(null);
   const setP = (id: string, patch: Partial<Partner>) => edit((pr) => ({ ...pr, career: { ...pr.career, partners: pr.career.partners.map((x) => (x.id === id ? { ...x, ...patch } : x)) } }));
   const pts = listPoints(project).filter((p) => p.itemId);
 
@@ -152,49 +151,39 @@ function CareerEd() {
         <Area value={career.professions.join('\n')} rows={5} onCommit={(v) => edit((pr) => ({ ...pr, career: { ...pr.career, professions: v.split('\n').map((x) => x.trim()).filter(Boolean) } }))} />
         <p className="muted">По одной профессии в строке.</p>
       </Card>
-      <Card title="Стенды партнёров" actions={<Add label="Партнёр" onClick={() => {
-        const id = uid();
-        edit((pr) => ({ ...pr, career: { ...pr.career, partners: [...pr.career.partners, { id, name: '', abbr: 'К', color: '#0B3F8F', zone: '' }] } }));
-        setOpenId(id);
-      }} />}>
+      <Card title="Стенды партнёров" actions={<Add label="Партнёр" onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: [...pr.career.partners, { id: uid(), name: '', abbr: 'К', color: '#0B3F8F', zone: '' }] } }))} />}>
         <p className="muted">Выберите стенд на карте — буквы, цвет, крыло и логотип подтянутся с метки вживую. Название можно поправить вручную: после этого оно перестанет следовать за стендом.</p>
-        {career.partners.map((pt, i) => {
-          const stand = pt.itemId ? project.items.find((x) => x.id === pt.itemId) : undefined;
-          const v = partnerView(project, pt);
-          const open = openId === pt.id;
-          return (
-            <div className="sub" key={pt.id}>
-              <div className="prow">
-                <span className="mini-pair">
-                  <button className="mini" aria-label="Выше" disabled={i === 0} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, -1) } }))}><Icon name="up" size={16} /></button>
-                  <button className="mini" aria-label="Ниже" disabled={i === career.partners.length - 1} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, 1) } }))}><Icon name="down" size={16} /></button>
-                </span>
-                <Text label="Название" value={v.name} placeholder="Название компании" onCommit={(x) => setP(pt.id, { name: x, nameCustom: true })} />
-                <Pick label="Стенд" value={pt.itemId ?? ''} onChange={(x) => link(pt, x)} options={[['', '— не выбрано —'], ...pts.map((q) => [q.itemId!, `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
-                <button className="mini" aria-label={open ? 'Свернуть' : 'Подробнее'} aria-expanded={open} onClick={() => setOpenId(open ? null : pt.id)}><Icon name={open ? 'up' : 'down'} size={18} /></button>
-                <Del onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: pr.career.partners.filter((x) => x.id !== pt.id) } }))} />
+        <div className="pgrid">
+          {career.partners.map((pt, i) => {
+            const stand = pt.itemId ? project.items.find((x) => x.id === pt.itemId) : undefined;
+            const v = partnerView(project, pt);
+            return (
+              <div className="sub" key={pt.id}>
+                <div className="prow">
+                  <span className="mini-pair">
+                    <button className="mini" aria-label="Выше" disabled={i === 0} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, -1) } }))}><Icon name="up" size={16} /></button>
+                    <button className="mini" aria-label="Ниже" disabled={i === career.partners.length - 1} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, 1) } }))}><Icon name="down" size={16} /></button>
+                  </span>
+                  <Text label="Название" value={v.name} placeholder="Название компании" onCommit={(x) => setP(pt.id, { name: x, nameCustom: true })} />
+                  <Pick label="Стенд" value={pt.itemId ?? ''} onChange={(x) => link(pt, x)} options={[['', '— не выбрано —'], ...pts.map((q) => [q.itemId!, `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
+                  <Del onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: pr.career.partners.filter((x) => x.id !== pt.id) } }))} />
+                </div>
+                {!stand && (
+                  <div className="pfields">
+                    <Text label="Буквы в логотипе" value={pt.abbr} onCommit={(x) => setP(pt.id, { abbr: x })} />
+                    <Text label="Где (текст)" value={pt.zone} onCommit={(x) => setP(pt.id, { zone: x })} />
+                    <label className="f"><span>Цвет</span><input type="color" value={pt.color} onChange={(e) => setP(pt.id, { color: e.target.value })} /></label>
+                  </div>
+                )}
+                <Area label="О компании (необязательно)" rows={2} value={pt.about ?? ''} onCommit={(x) => setP(pt.id, { about: x || undefined })} />
+                {!stand && (
+                  <div className="btn-row"><button className="btn" onClick={() => { target.current = pt.id; file.current?.click(); }}><Icon name="upload" size={18} />Логотип-картинка…</button>{pt.assetId && <button className="btn" onClick={() => setP(pt.id, { assetId: undefined })}>Убрать картинку</button>}</div>
+                )}
+                {v.assetId && project.assets[v.assetId] && <img className="prev" src={project.assets[v.assetId].data} alt={`Логотип ${v.name}`} />}
               </div>
-              {open && (
-                <>
-                  {stand ? (
-                    <p className="partner-derived"><b>{v.abbr}</b><span>{v.zone || 'крыло не указано'}</span><i style={{ background: v.color }} title="цвет с метки на карте" /></p>
-                  ) : (
-                    <div className="row5">
-                      <Text label="Буквы в логотипе" value={pt.abbr} onCommit={(x) => setP(pt.id, { abbr: x })} />
-                      <label className="f"><span>Цвет</span><input type="color" value={pt.color} onChange={(e) => setP(pt.id, { color: e.target.value })} /></label>
-                      <Text label="Где (текст)" value={pt.zone} onCommit={(x) => setP(pt.id, { zone: x })} />
-                    </div>
-                  )}
-                  <Area label="О компании (необязательно)" rows={2} value={pt.about ?? ''} onCommit={(x) => setP(pt.id, { about: x || undefined })} />
-                  {!stand && (
-                    <div className="btn-row"><button className="btn" onClick={() => { target.current = pt.id; file.current?.click(); }}><Icon name="upload" size={18} />Логотип-картинка…</button>{pt.assetId && <button className="btn" onClick={() => setP(pt.id, { assetId: undefined })}>Убрать картинку</button>}</div>
-                  )}
-                  {v.assetId && project.assets[v.assetId] && <img className="prev" src={project.assets[v.assetId].data} alt={`Логотип ${v.name}`} />}
-                </>
-              )}
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
         <input ref={file} type="file" hidden accept="image/*,.svg" onChange={async (ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (!f) return; try { const a = await fileToAsset(f); edit((pr) => ({ ...pr, assets: { ...pr.assets, [a.id]: a }, career: { ...pr.career, partners: pr.career.partners.map((x) => (x.id === target.current ? { ...x, assetId: a.id } : x)) } })); } catch (err) { store.toast((err as Error).message); } }} />
       </Card>
     </>
