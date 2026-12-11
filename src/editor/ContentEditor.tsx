@@ -34,8 +34,10 @@ function EventTab() {
   return (
     <>
       <Card title="Шапка">
-        <Text label="Название" wide value={e.title} onCommit={(v) => up({ title: v })} />
-        <Text label="Подзаголовок (кампус, дата, время)" wide value={e.subtitle} onCommit={(v) => up({ subtitle: v })} />
+        <div className="row2">
+          <Text label="Название" value={e.title} onCommit={(v) => up({ title: v })} />
+          <Text label="Подзаголовок (кампус, дата, время)" value={e.subtitle} onCommit={(v) => up({ subtitle: v })} />
+        </div>
         <div className="fields3">
           <label className="f"><span>Дата</span><input type="date" value={e.date} onChange={(ev) => up({ date: ev.target.value })} /></label>
           <label className="f"><span>Начало дня</span><input type="time" value={e.start} onChange={(ev) => ev.target.value && up({ start: ev.target.value })} /></label>
@@ -158,15 +160,20 @@ function CareerEd() {
             const stand = pt.itemId ? project.items.find((x) => x.id === pt.itemId) : undefined;
             const v = partnerView(project, pt);
             return (
-              <div className="sub" key={pt.id}>
-                <div className="prow">
+              <div className="sub pcard" key={pt.id}>
+                <div className="phead">
+                  <span className="pnum">#{i + 1}</span>
+                  <span className="phead-sp" />
+                  {v.assetId && project.assets[v.assetId] && <img className="pthumb" src={project.assets[v.assetId].data} alt="" />}
                   <span className="mini-pair">
                     <button className="mini" aria-label="Выше" disabled={i === 0} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, -1) } }))}><Icon name="up" size={16} /></button>
                     <button className="mini" aria-label="Ниже" disabled={i === career.partners.length - 1} onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: move(pr.career.partners, i, 1) } }))}><Icon name="down" size={16} /></button>
                   </span>
+                  <Del onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: pr.career.partners.filter((x) => x.id !== pt.id) } }))} />
+                </div>
+                <div className="prow">
                   <Text label="Название" value={v.name} placeholder="Название компании" onCommit={(x) => setP(pt.id, { name: x, nameCustom: true })} />
                   <Pick label="Стенд" value={pt.itemId ?? ''} onChange={(x) => link(pt, x)} options={[['', '— не выбрано —'], ...pts.map((q) => [q.itemId!, `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
-                  <Del onClick={() => edit((pr) => ({ ...pr, career: { ...pr.career, partners: pr.career.partners.filter((x) => x.id !== pt.id) } }))} />
                 </div>
                 {!stand && (
                   <div className="pfields">
@@ -179,7 +186,6 @@ function CareerEd() {
                 {!stand && (
                   <div className="btn-row"><button className="btn" onClick={() => { target.current = pt.id; file.current?.click(); }}><Icon name="upload" size={18} />Логотип-картинка…</button>{pt.assetId && <button className="btn" onClick={() => setP(pt.id, { assetId: undefined })}>Убрать картинку</button>}</div>
                 )}
-                {v.assetId && project.assets[v.assetId] && <img className="prev" src={project.assets[v.assetId].data} alt={`Логотип ${v.name}`} />}
               </div>
             );
           })}

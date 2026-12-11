@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { MapCanvas } from '../map/MapCanvas';
 import { Icon } from '../ui/Icon';
 import { SimBar } from '../ui/SimBar';
@@ -52,6 +52,41 @@ export function KioskApp() {
   const [simOpen, setSimOpen] = useState(false);
   const clock = useClock();
   const m = ui.modal;
+
+  const [dockPos, setDockPos] = useState<{ l: number; t: number } | null>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('kioskDock') ?? 'null');
+      return v && Number.isFinite(v.l) && Number.isFinite(v.t) ? (v as { l: number; t: number }) : null;
+    } catch { return null; }
+  });
+  const dockRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef<{ l: number; t: number } | null>(null);
+  const dragRef = useRef<{ px: number; py: number; l: number; t: number; w: number; h: number; moved: boolean } | null>(null);
+  const gripDown = (e: RPointerEvent<HTMLButtonElement>) => {
+    const dock = dockRef.current;
+    if (!dock?.parentElement) return;
+    const d = dock.getBoundingClientRect(), s = dock.parentElement.getBoundingClientRect();
+    dragRef.current = { px: e.clientX, py: e.clientY, l: d.left - s.left, t: d.top - s.top, w: d.width, h: d.height, moved: false };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* без захвата — перетаскивание по-прежнему работает */ }
+  };
+  const gripMove = (e: RPointerEvent<HTMLButtonElement>) => {
+    const g = dragRef.current, dock = dockRef.current;
+    if (!g || !dock?.parentElement) return;
+    const s = dock.parentElement.getBoundingClientRect();
+    const p = {
+      l: Math.min(Math.max(0, g.l + e.clientX - g.px), Math.max(0, s.width - g.w)),
+      t: Math.min(Math.max(0, g.t + e.clientY - g.py), Math.max(0, s.height - g.h)),
+    };
+    g.moved = true;
+    posRef.current = p;
+    setDockPos(p);
+  };
+  const gripUp = () => {
+    const g = dragRef.current;
+    dragRef.current = null;
+    if (g?.moved && posRef.current) { try { localStorage.setItem('kioskDock', JSON.stringify(posRef.current)); } catch { /* приватный режим */ } }
+  };
+
   return (
     <div className={'kiosk' + (ui.panelOpen ? '' : ' wide')}>
       <section className="k-stage">
@@ -64,14 +99,17 @@ export function KioskApp() {
           <Icon name={ui.panelOpen ? 'chevR' : 'chevL'} size={24} /><i />
         </button>
         {!kiosk && (
-          <div className="k-dock">
+          <div className="k-dock" ref={dockRef} style={dockPos ? { left: dockPos.l, top: dockPos.t, bottom: 'auto' } : undefined}>
+            <button className="k-dock-grip" aria-label="Переместить панель" onPointerDown={gripDown} onPointerMove={gripMove} onPointerUp={gripUp} onPointerCancel={gripUp}><i /></button>
             <button onClick={enterEditor}><Icon name="edit" size={18} />Редактор</button>
             <button onClick={() => setSimOpen(!simOpen)}><Icon name="clock" size={18} />{fmtMin(clock.minutes)}{clock.simulated ? ' · симуляция' : ''}</button>
             {simOpen && <div className="k-dock-pop"><SimBar compact /></div>}
           </div>
         )}
-        <BottomBar />
-        <div className="k-br">{hasCard ? <PointCard /> : <RouteCard />}<RouteBar /></div>
+        <div className="k-foot">
+          <BottomBar />
+          <div className="k-br">{hasCard ? <PointCard /> : <RouteCard />}<RouteBar /></div>
+        </div>
       </section>
       {ui.panelOpen && <Panel />}
       {m?.type === 'qr' && <QrModal title={m.title} url={m.url} />}

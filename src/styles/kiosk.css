@@ -19,7 +19,7 @@
 .k-title h1 { font-size: 1.28rem; font-weight: 700; display: flex; align-items: center; gap: .6rem; line-height: 1.2; }
 .k-title p { font-size: .85rem; color: var(--mut); margin-top: .1rem; }
 
-.k-pills { position: absolute; top: .9rem; right: 3.3rem; display: flex; gap: .6rem; align-items: center; }
+.k-pills { position: absolute; top: .9rem; right: .9rem; display: flex; gap: .6rem; align-items: center; }
 .k-pills .k-pill { display: flex; align-items: center; gap: .5rem; min-height: 2.7rem; padding: 0 1rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); font-weight: 700; font-size: .95rem; }
 .k-pills .k-pill.warn { background: #ffe3d6; color: #8a2e0b; }
 .k-pills .k-pill.clock { font-variant-numeric: tabular-nums; background: #fff; }
@@ -44,14 +44,20 @@
 .kiosk .k-handle:active:not(:disabled) { transform: translateY(-50%) scale(.97); }
 .k-handle i { width: .3rem; height: 1rem; border-radius: .2rem; background: #9db3d9; }
 
-.k-bottom { position: absolute; left: .9rem; bottom: .9rem; z-index: 5; display: flex; gap: .6rem; align-items: center; max-width: 62%; }
+/* низ: слева ссылки (QR соцсетей), справа навигатор — занимает всё оставшееся место */
+.k-foot { position: absolute; left: .9rem; right: .9rem; bottom: .9rem; z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; pointer-events: none; }
+.k-foot > * { pointer-events: auto; }
+.k-bottom { position: static; display: flex; gap: .6rem; align-items: center; max-width: 62%; }
 .k-links { display: flex; align-items: center; gap: .25rem; padding: .3rem; background: #fff; border-radius: 1.1rem; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); }
 .k-links button { display: flex; align-items: center; justify-content: center; flex: none; min-width: 2.9rem; min-height: 2.9rem; padding: 0 .7rem; border-radius: .8rem; font-weight: 600; font-size: .85rem; background: #f2f5fb; }
 .k-links button > svg, .k-links button > img { flex: none; }
 
-.k-br { position: absolute; right: 3.6rem; bottom: .9rem; display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; max-width: 44%; }
-.k-routebar { display: flex; align-items: center; gap: .35rem; padding: .3rem; background: #fff; border-radius: 1.2rem; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); }
-.k-end { display: flex; align-items: center; gap: .35rem; min-height: 3rem; padding: 0 .7rem; border-radius: .9rem; font-size: .8rem; background: #f2f5fb; max-width: 8rem; }
+.k-br { position: relative; flex: 1 1 auto; min-width: 0; max-width: min(31rem, 44%); display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
+/* с открытой панелью места меньше — навигатору отдаём максимум, до того же предела, что и в свёрнутом виде */
+.kiosk:not(.wide) .k-br { max-width: min(31rem, 68%); }
+.k-br > .k-point, .k-br > .k-route { max-width: 36rem; }
+.k-routebar { display: flex; align-items: center; gap: .35rem; width: 100%; padding: .3rem; background: #fff; border-radius: 1.2rem; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); }
+.k-end { display: flex; align-items: center; gap: .35rem; flex: 1 1 0; min-width: 7rem; max-width: 24rem; min-height: 3rem; padding: 0 .7rem; border-radius: .9rem; font-size: .8rem; background: #f2f5fb; }
 .k-end b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-end i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--blue); flex: none; }
 .k-end.to { background: #ffe9df; } .k-end.to i { background: var(--orange); }
@@ -214,6 +220,9 @@
 /* панель разработчика (без --kiosk) и симуляция времени */
 .k-dock { position: absolute; left: 5.6rem; bottom: 5.4rem; white-space: nowrap; z-index: 50; display: flex; align-items: center; gap: .6rem; padding: .35rem .5rem; background: rgba(15,27,51,.92); border-radius: 1.2rem; color: #fff; box-shadow: 0 .3rem 1.4rem rgba(0,0,0,.3); }
 .k-dock > button { display: flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: 0 1rem; border-radius: .9rem; background: rgba(255,255,255,.14); font-weight: 600; font-size: .85rem; }
+.k-dock > .k-dock-grip { justify-content: center; min-width: 1.5rem; padding: 0 .3rem; background: transparent; cursor: grab; touch-action: none; }
+.k-dock > .k-dock-grip:active { cursor: grabbing; }
+.k-dock-grip i { width: .85rem; height: 1.25rem; background-image: radial-gradient(circle, rgba(255,255,255,.7) 1.3px, transparent 1.4px); background-size: .42rem .42rem; }
 /* симуляция времени: переключатель + точный ввод и шаги, без слайдера */
 .simbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .simbar button { border: 0; font: inherit; color: inherit; cursor: pointer; }
@@ -231,7 +240,8 @@
 
 /* тот же виджет в тёмном доке киоска */
 .simbar.compact { max-width: 30rem; }
-.simbar.compact .sim-time, .simbar.compact .sim-input, .simbar.compact .sim-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); color: #fff; }
+.simbar.compact .sim-input, .simbar.compact .sim-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); color: #fff; }
+.simbar.compact .sim-time { background: transparent; border-color: transparent; color: #fff; font-size: 1.2rem; padding: 0 .4rem; }
 .simbar.compact .sim-input { color-scheme: dark; }
 .simbar.compact .sim-speeds { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
 .simbar.compact .sim-speeds button { background: transparent; color: rgba(255,255,255,.85); border-color: rgba(255,255,255,.2); }
