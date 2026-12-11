@@ -222,11 +222,11 @@
 .sim-time { display: inline-flex; align-items: center; justify-content: center; min-width: 66px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .sim-input { font: inherit; font-size: 14px; min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
 .simbar .sim-btn { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-.simbar .sim-btn:hover { background: #f3f7fd; }
+.simbar .sim-btn:hover { background: var(--brand-l); }
 .sim-speeds { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
 .sim-speeds button { min-height: 40px; padding: 0 12px; border: 0; border-right: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 13px; color: var(--ink); }
 .sim-speeds button:last-child { border-right: 0; }
-.sim-speeds button.on { background: #e6efff; color: var(--brand-d); }
+.sim-speeds button.on { background: var(--brand-l); color: var(--brand-d); }
 .sim-real { color: var(--muted); font-size: 13px; }
 
 /* тот же виджет в тёмном доке киоска */

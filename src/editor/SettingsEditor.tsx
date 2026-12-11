@@ -15,7 +15,6 @@ export function SettingsEditor() {
   const project = useStore((st) => st.project);
   const kiosk = useStore((st) => st.kiosk);
   const dataDir = useStore((st) => st.dataDir);
-  const saveState = useStore((st) => st.saveState);
   const input = useRef<HTMLInputElement>(null);
   const [a, setA] = useState('');
   const [b, setB] = useState('');
@@ -41,7 +40,7 @@ export function SettingsEditor() {
           <button className="btn" onClick={newEvent}><Icon name="fresh" size={18} />Начать заново</button>
           <input ref={input} type="file" hidden accept=".dodmap,.zip" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} />
         </div>
-        <p className="muted">Автосохранение: {saveState === 'saving' ? 'идёт…' : saveState === 'error' ? 'ОШИБКА — сохраните файл вручную' : 'все изменения записаны'}.{dataDir && <> Файл приложения: <code>{dataDir}</code> (<b>event.dodmap</b>). Заменили его и перезапустили приложение — киоск покажет новые данные.</>}</p>
+        {dataDir && <p className="muted">Файл приложения: <code>{dataDir}</code> (<b>event.dodmap</b>). Заменили его и перезапустили приложение — киоск покажет новые данные.</p>}
       </Card>
 
       <Card title="Время (симуляция для проверки)"><SimBar /><p className="muted">Симуляция действует только до перезапуска и не меняет сохранённые данные. В режиме киоска всегда идёт реальное время.</p></Card>

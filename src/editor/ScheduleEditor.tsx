@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { Icon } from '../ui/Icon';
-import { Add, Area, Card, ChipInput, Del, Pick, Select, Text, Time } from './forms';
+import { Area, Card, ChipInput, Del, Pick, Select, Text, Time } from './forms';
 import { store, uid, useStore, askConfirm } from '../core/store';
 import { buildEvents } from '../core/schedule';
 import { partnerViews } from '../core/career';
@@ -82,13 +82,15 @@ export function ScheduleEditor() {
   return (
     <div className="sched">
       <aside className="sched-list">
-        <div className="btn-row wrap">
-          <Add label="Мероприятие" onClick={add} />
-          <button className="btn" onClick={() => csv.current?.click()}><Icon name="upload" size={18} />Из CSV</button>
-          <button className="btn" onClick={exportCsv}><Icon name="download" size={18} />В CSV</button>
+        <div className="sched-tools">
+          <button className="btn primary" onClick={add}><Icon name="plus" size={17} />Мероприятие</button>
+          <button className="btn icon" title="Загрузить из CSV" aria-label="Загрузить из CSV" onClick={() => csv.current?.click()}><Icon name="upload" size={17} /></button>
+          <button className="btn icon" title="Сохранить в CSV" aria-label="Сохранить в CSV" onClick={exportCsv}><Icon name="download" size={17} /></button>
+          <span className="tools-sp"></span>
+          <button className="btn tiny" title="Сдвинуть всю программу на 5 минут раньше" onClick={() => shiftAll(-5)}>−5 мин</button>
+          <button className="btn tiny" title="Сдвинуть всю программу на 5 минут позже" onClick={() => shiftAll(5)}>+5 мин</button>
           <input ref={csv} type="file" hidden accept=".csv,.txt" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importCsv(f); }} />
         </div>
-        <div className="btn-row wrap"><button className="btn" onClick={() => shiftAll(-5)}>Всё −5 мин</button><button className="btn" onClick={() => shiftAll(5)}>Всё +5 мин</button></div>
         <ul className="list layers">
           {views.map(({ ev, loc }) => (
             <li key={ev.id} className={ev.id === sel ? 'sel' : ''}>

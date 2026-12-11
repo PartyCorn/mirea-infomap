@@ -41,7 +41,6 @@ function EventTab() {
           <label className="f"><span>Начало дня</span><input type="time" value={e.start} onChange={(ev) => ev.target.value && up({ start: ev.target.value })} /></label>
           <label className="f"><span>Конец дня</span><input type="time" value={e.end} onChange={(ev) => ev.target.value && up({ end: ev.target.value })} /></label>
         </div>
-        <p className="muted">Если дата указана, статусы «Идёт сейчас» считаются только в этот день. Пустая дата — статусы по времени суток (удобно для проверки).</p>
         <div className="btn-row">
           <button className="btn" onClick={() => logo.current?.click()}><Icon name="upload" size={18} />Логотип…</button>
           {e.logoAssetId && <button className="btn" onClick={() => up({ logoAssetId: undefined })}>Убрать логотип</button>}
@@ -51,7 +50,6 @@ function EventTab() {
       </Card>
 
       <Card title="Категории событий" actions={<Add label="Категория" onClick={() => edit((pr) => ({ ...pr, categories: [...pr.categories, { id: uid(), label: 'Новая', filter: 'Другое' }] }))} />}>
-        <p className="muted">«Подпись» видна на карточке, «Вкладка» — кнопка-фильтр над списком (категории с одной вкладкой объединяются).</p>
         {p.categories.map((c, i) => (
           <div className="row3" key={c.id}>
             <Text label="Подпись" value={c.label} onCommit={(v) => edit((pr) => ({ ...pr, categories: pr.categories.map((x) => (x.id === c.id ? { ...x, label: v } : x)) }))} />
@@ -159,7 +157,7 @@ function CareerEd() {
         edit((pr) => ({ ...pr, career: { ...pr.career, partners: [...pr.career.partners, { id, name: '', abbr: 'К', color: '#0B3F8F', zone: '' }] } }));
         setOpenId(id);
       }} />}>
-        <p className="muted">Выберите стенд на карте — буквы, цвет, крыло и логотип подтянутся с метки вживую. Название можно поправить вручную: после этого оно перестанет следовать за стендом. Стрелки меняют порядок в списке.</p>
+        <p className="muted">Выберите стенд на карте — буквы, цвет, крыло и логотип подтянутся с метки вживую. Название можно поправить вручную: после этого оно перестанет следовать за стендом.</p>
         {career.partners.map((pt, i) => {
           const stand = pt.itemId ? project.items.find((x) => x.id === pt.itemId) : undefined;
           const v = partnerView(project, pt);
@@ -179,7 +177,7 @@ function CareerEd() {
               {open && (
                 <>
                   {stand ? (
-                    <p className="muted partner-derived">{v.abbr} · {v.zone || 'крыло не указано'} · <span style={{ color: v.color }}>■</span> цвет метки — всё с карты</p>
+                    <p className="partner-derived"><b>{v.abbr}</b><span>{v.zone || 'крыло не указано'}</span><i style={{ background: v.color }} title="цвет с метки на карте" /></p>
                   ) : (
                     <div className="row5">
                       <Text label="Буквы в логотипе" value={pt.abbr} onCommit={(x) => setP(pt.id, { abbr: x })} />

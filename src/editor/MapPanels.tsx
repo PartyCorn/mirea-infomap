@@ -248,7 +248,6 @@ function Library() {
   return (
     <>
       <h3>Загруженные файлы{list.length ? ` (${list.length})` : ''}</h3>
-      {false && <p className="muted">Здесь появятся загруженные логотипы и картинки. Нажмите на файл, чтобы поставить его на карту; кружок в углу — выбрать несколько (или Ctrl/Shift + клик).</p>}
       {live.length > 0 && (
         <div className="lib-actions">
           <button className="btn primary" onClick={() => { placeAssets(live); setSel([]); }}>Разместить ({live.length})</button>
@@ -486,7 +485,7 @@ function LinkSection({ item }: { item: Item }) {
           {item.tag && !TAGS.some(([k]) => k === item.tag) && <option value={item.tag}>{item.tag}</option>}
         </select>
       </label>
-      <p className="muted">Мероприятий здесь: {here.length}{partner ? ` · стенд: ${partner.name}` : ''}</p>
+      <p className="muted">{here.length} мероприятий{partner && `, стенд «${partner.name}»`}</p>
       <div className="btn-row">
         <button className="btn" onClick={() => { const id = uid(); store.commit((p) => ({ ...p, schedule: [...p.schedule, { id, title: 'Новое мероприятие', start: p.event.start, end: p.event.start, category: p.categories[0]?.id ?? '', locationId: item.id, status: 'normal' }] })); store.set({ section: 'schedule', scheduleSel: id }); }}><Icon name="calendar" size={18} />Добавить мероприятие</button>
         {here.length > 0 && <button className="btn" onClick={() => store.set({ section: 'schedule', scheduleSel: here[0].id })}>К программе</button>}

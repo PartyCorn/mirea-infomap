@@ -73,7 +73,7 @@ export function EditorApp() {
       <header className="topbar">
         <div className="brand">
           <span className="logo"><img src={mireaLogo} alt="" draggable={false} /></span>
-          <div className="brand-txt"><b>Редактор</b><small>{saveState === 'saving' ? 'сохранение…' : saveState === 'error' ? 'ошибка сохранения' : 'сохранено'}</small></div>
+          <div className="brand-txt"><b>Редактор</b><small className={saveState === 'saving' ? 'saving' : saveState === 'error' ? 'error' : ''}>{saveState === 'saving' ? 'сохранение…' : saveState === 'error' ? 'ошибка сохранения' : 'сохранено'}</small></div>
         </div>
         <div className="segmented" role="tablist">
           {SECTIONS.map(([id, t, ic]) => <button key={id} role="tab" aria-selected={section === id} className={section === id ? 'on' : ''} onClick={() => store.set({ section: id })}><Icon name={ic} size={18} /><span className="lbl">{t}</span></button>)}
