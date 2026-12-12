@@ -25,6 +25,7 @@ export function EditorApp() {
   const canRedo = useStore((s) => s.future.length > 0);
   const multi = useStore((s) => s.multi);
   const hasSel = useStore((s) => s.selection.length > 0);
+  const showWalkable = useStore((s) => s.showWalkable);
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -96,9 +97,15 @@ export function EditorApp() {
           <LeftPanel />
           <section className="stage">
             <MapCanvas />
+            {showWalkable && (
+              <div className="zones-hint">
+                <span>Отображаются зоны навигации</span>
+                <button onClick={() => store.set({ showWalkable: false })}>Отключить</button>
+              </div>
+            )}
             <nav className="floor-tabs" aria-label="Этажи">
               <button className={floorId === 'all' ? 'on' : ''} onClick={() => store.set({ floorId: 'all' })}>Все этажи</button>
-              {[...(floorIds ?? [])].reverse().map((id) => <button key={id} className={id === floorId ? 'on' : ''} onClick={() => store.set({ floorId: id })}>{floorsMap[id]?.title ?? id}</button>)}
+              {[...(floorIds ?? [])].filter((id) => !floorsMap[id]?.hidden).reverse().map((id) => <button key={id} className={id === floorId ? 'on' : ''} onClick={() => store.set({ floorId: id, floorSel: id })}>{floorsMap[id]?.title ?? id}</button>)}
             </nav>
             <div className="zoom-controls">
               <IconBtn icon="plus" title="Приблизить" onClick={() => viewApi.zoom(1.4)} />

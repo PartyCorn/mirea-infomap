@@ -27,7 +27,7 @@ const ALIAS: Record<string, string> = {
   pin: 'MapPin', map: 'Map', layers: 'Layers', calendar: 'Calendar', upload: 'Upload', download: 'Download',
   trash: 'Trash2', copy: 'Copy', lock: 'Lock', unlock: 'Unlock', eye: 'Eye', eyeoff: 'EyeOff',
   link: 'Link', image: 'Image', text: 'Type', edit: 'Pencil', clock: 'Clock', key: 'KeyRound',
-  backspace: 'Delete', locate: 'Crosshair', swap: 'ArrowLeftRight', megaphone: 'Megaphone',
+  backspace: 'Delete', locate: 'Crosshair', fit: 'Crosshair', swap: 'ArrowLeftRight', megaphone: 'Megaphone',
   grad: 'GraduationCap', case: 'Briefcase', gear: 'Settings', list: 'List', view: 'Eye', power: 'Power',
   undo: 'Undo2', redo: 'Redo2', multi: 'MousePointerSquareDashed', frame: 'Frame',
   distribute: 'BetweenHorizontalEnd', flip: 'FlipHorizontal', warn: 'TriangleAlert', fresh: 'FilePlus2',

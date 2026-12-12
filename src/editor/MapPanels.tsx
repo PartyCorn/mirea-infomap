@@ -283,10 +283,10 @@ function Library() {
 
 function NavTab() {
   const items = useStore((s) => s.project.items);
-  const showWalkable = useStore((s) => s.showWalkable);
-  const conns = items.filter((i) => i.nav);
-  const unlinked = conns.filter((i) => !i.nav!.links.length).length;
   const project = useStore((s) => s.project);
+  const showWalkable = useStore((s) => s.showWalkable);
+  const conns = items.filter((i) => i.nav && !project.floors[i.floorId]?.hidden);
+  const unlinked = conns.filter((i) => !i.nav!.links.length).length;
   const byFloor = floorOrder(project).map((id) => ({ f: { id, title: floorTitle(id) }, list: conns.filter((c) => c.floorId === id) })).filter((g) => g.list.length).reverse();
   return (
     <>
@@ -541,7 +541,7 @@ function NavSection({ item }: { item: Item }) {
       </>
     );
   }
-  const others = items.filter((i) => i.nav && i.id !== item.id && !nav.links.includes(i.id));
+  const others = items.filter((i) => i.nav && i.id !== item.id && !nav.links.includes(i.id) && !store.state.project.floors[i.floorId]?.hidden);
   const linked = nav.links.map((id) => items.find((i) => i.id === id)).filter(Boolean) as Item[];
   const dir = (o: Item) => { const d = floorLevel(o.floorId) - floorLevel(item.floorId); return d > 0 ? '↑' : d < 0 ? '↓' : '→'; };
   return (
@@ -586,54 +586,32 @@ const ROLE_LABEL: Record<string, string> = { base: 'Основа', block: 'Бл�
 function FloorsTab() {
   const project = useStore((s) => s.project);
   const floorId = useStore((s) => s.floorId);
+  const floorSel = useStore((s) => s.floorSel);
   const showWalkable = useStore((s) => s.showWalkable);
   const order = floorOrder(project);
-  const cur = floorId === 'all' ? order[0] : floorId;
+  const onAll = floorId === 'all';
+  const cur = (onAll && floorSel && project.floors[floorSel] ? floorSel : null) ?? (onAll ? order[0] : floorId);
   const fileNew = useRef<HTMLInputElement>(null);
   const fileRep = useRef<HTMLInputElement>(null);
   const [cfgOpen, setCfgOpen] = useState(false);
-  const shown = floorId === 'all' ? order.slice().reverse() : [floorId];
 
   const readSvg = async (f: File) => {
     if (!/svg/i.test(f.type) && !/\.svg$/i.test(f.name)) throw new Error('Нужен файл SVG');
     return f.text();
   };
+  const fs = cur ? project.floors[cur] : undefined;
+  const blocks = fs && cur ? parseFloor(cur, fs).groups.filter((g) => g.role === 'block' || g.role === 'base') : [];
   return (
     <>
-      {shown.map((id) => {
-        const fs = project.floors[id];
-        if (!fs) return null;
-        const parsed = parseFloor(id, fs);
-        const blocks = parsed.groups.filter((g) => g.role === 'block' || g.role === 'base');
-        return (
-          <div key={id}>
-            <h3>{floorId === 'all' ? fs.title : 'Блоки подложки'}</h3>
-            <ul className="list">
-              {blocks.map((g) => (
-                <li key={g.id}>
-                  <span className="grow">{g.title}</span>
-                  {g.role === 'base' ? <span className="chip">основа</span> : (
-                    <button className={'switch' + (fs.hiddenGroups.includes(g.id) ? '' : ' on')} role="switch" aria-checked={!fs.hiddenGroups.includes(g.id)} aria-label={g.title} onClick={() => toggleGroup(id, g.id)}><i /></button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-
       <h3>Этажи проекта</h3>
       <ul className="list floors-list">
         {order.slice().reverse().map((id) => {
           const fs = project.floors[id];
           return (
             <li key={id} className={(id === cur ? 'sel' : '') + (fs.hidden ? ' off' : '')}>
-              <button className="name" onClick={() => store.set({ floorId: id })}><Icon name="layers" size={18} /><span>{fs.title}</span></button>
+              <button className="name" onClick={() => store.set(onAll ? { floorSel: id } : { floorId: id, floorSel: id })}><Icon name="layers" size={18} /><span>{fs.title}</span></button>
               <button className="mini" aria-label={fs.hidden ? 'Показать этаж' : 'Скрыть этаж'} title={fs.hidden ? 'Показать этаж' : 'Скрыть этаж'} onClick={() => { if (!fs.hidden && floorId === id) store.set({ floorId: 'all' }); setFloor(id, { hidden: !fs.hidden }); }}><Icon name={fs.hidden ? 'eyeoff' : 'eye'} size={16} /></button>
-              <span className="mini-pair">
-                <button className="mini" aria-label="Выше" title="Поднять этаж" onClick={() => moveFloor(id, 1)}><Icon name="up" size={16} /></button>
-                <button className="mini" aria-label="Ниже" title="Опустить этаж" onClick={() => moveFloor(id, -1)}><Icon name="down" size={16} /></button>
-              </span>
+              <button className="mini" aria-label="Выше" title="Поднять этаж" onClick={() => moveFloor(id, 1)}><Icon name="up" size={16} /></button>
               <button className="mini" aria-label="Удалить этаж" disabled={order.length <= 1} onClick={() => askConfirm({ title: `Удалить «${fs.title}»?`, text: 'Подложка и все объекты на этом этаже будут удалены. Можно отменить кнопкой «Отменить».', ok: 'Удалить', run: () => deleteFloor(id) })}><Icon name="trash" size={16} /></button>
             </li>
           );
@@ -645,11 +623,27 @@ function FloorsTab() {
         if (!f) return;
         try { addFloor(await readSvg(f), f.name.replace(/\.[^.]+$/, '')); } catch (err) { store.toast((err as Error).message); }
       }} />
+
+      {fs && cur && (
+        <div>
+          <h3>{onAll ? `Блоки подложки «${fs.title}»` : 'Блоки подложки'}</h3>
+          <ul className="list">
+            {blocks.map((g) => (
+              <li key={g.id}>
+                <span className="grow">{g.title}</span>
+                {g.role === 'base' ? <span className="chip">основа</span> : (
+                  <button className={'switch' + (fs.hiddenGroups.includes(g.id) ? '' : ' on')} role="switch" aria-checked={!fs.hiddenGroups.includes(g.id)} aria-label={g.title} onClick={() => toggleGroup(cur, g.id)}><i /></button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <label className="check compact"><input type="checkbox" checked={showWalkable} onChange={(e) => store.set({ showWalkable: e.target.checked })} />Показать зоны навигации</label>
 
-      {cur && project.floors[cur] && (
+      {fs && cur && (
         <>
-          <button className={'btn block' + (cfgOpen ? ' active' : '')} onClick={() => setCfgOpen(!cfgOpen)}>Настройка этажа «{project.floors[cur].title}»</button>
+          <button className={'btn block' + (cfgOpen ? ' active' : '')} onClick={() => setCfgOpen(!cfgOpen)}>Настройка этажа «{fs.title}»</button>
           {cfgOpen && <FloorConfig floorId={cur} onReplace={() => fileRep.current?.click()} />}
           <input ref={fileRep} type="file" hidden accept=".svg,image/svg+xml" onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = '';
@@ -668,38 +662,45 @@ function FloorConfig({ floorId, onReplace }: { floorId: string; onReplace: () =>
   const parsed = parseFloor(floorId, fs);
   const blockIds = parsed.groups.filter((g) => g.role === 'block');
   const userPlaces = fs.places ?? [];
+  const svgPlaces = placeDefs(project, floorId).filter((p) => !userPlaces.some((u) => u.id === p.id));
   return (
     <div className="cfg">
-      <TextField label="Название этажа" owner={floorId} value={fs.title ?? ''} onCommit={(v) => setFloor(floorId, { title: v })} />
-      <div className="fields">
-        <NumField label="Уровень (−1, 1, 2…)" owner={floorId} value={fs.level ?? 0} onCommit={(v) => setFloor(floorId, { level: Math.round(v) })} />
-        <TextField label="Подпись на кнопке" owner={floorId} value={fs.short ?? ''} onCommit={(v) => setFloor(floorId, { short: v || undefined })} />
-        <NumField label="Сдвиг X (все этажи)" owner={floorId} value={fs.ox ?? 0} onCommit={(v) => setFloor(floorId, { ox: v })} />
-        <NumField label="Сдвиг Y (все этажи)" owner={floorId} value={fs.oy ?? 0} onCommit={(v) => setFloor(floorId, { oy: v })} />
-      </div>
-      <button className="btn block" onClick={onReplace}><Icon name="upload" />Заменить файл подложки</button>
-
-      <h4>Группы SVG</h4>
-      {parsed.groups.map((g) => (
-        <div key={g.id} className="grp-cfg">
-          <TextField label={g.id || '(без id)'} owner={floorId + ':' + g.id} value={g.title} onCommit={(v) => setGroupCfg(floorId, g.id, { title: v })} />
-          {(g.role === 'base' || g.role === 'block') && <label className="check compact"><input type="checkbox" checked={g.walk} onChange={(e) => setGroupCfg(floorId, g.id, { walk: e.target.checked })} />Проходимая по заливке</label>}
-          <div className="two">
-            <select value={g.role} onChange={(e) => setGroupCfg(floorId, g.id, { role: e.target.value as never })}>
-              {Object.entries(ROLE_LABEL).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-            </select>
-            {(g.role === 'walkable' || g.role === 'obstacle' || g.role === 'places') && (
-              <select value={g.forGroup} onChange={(e) => setGroupCfg(floorId, g.id, { for: e.target.value })}>
-                <option value="">всегда</option>
-                {blockIds.map((b) => <option key={b.id} value={b.id}>с блоком: {b.title}</option>)}
-              </select>
-            )}
-          </div>
+      <details className="cfg-sec" open>
+        <summary>Параметры</summary>
+        <TextField label="Название этажа" owner={floorId} value={fs.title ?? ''} onCommit={(v) => setFloor(floorId, { title: v })} />
+        <div className="fields">
+          <NumField label="Уровень (−1, 1, 2…)" owner={floorId} value={fs.level ?? 0} onCommit={(v) => setFloor(floorId, { level: Math.round(v) })} />
+          <TextField label="Подпись на кнопке" owner={floorId} value={fs.short ?? ''} onCommit={(v) => setFloor(floorId, { short: v || undefined })} />
+          <NumField label="Сдвиг X (все этажи)" owner={floorId} value={fs.ox ?? 0} onCommit={(v) => setFloor(floorId, { ox: v })} />
+          <NumField label="Сдвиг Y (все этажи)" owner={floorId} value={fs.oy ?? 0} onCommit={(v) => setFloor(floorId, { oy: v })} />
         </div>
-      ))}
+        <button className="btn block" onClick={onReplace}><Icon name="upload" />Заменить файл подложки</button>
+      </details>
 
-      <h4>Места для навигатора</h4>
-      {placeDefs(project, floorId).filter((p) => !userPlaces.some((u) => u.id === p.id)).map((p) => <div key={p.id} className="place-ro"><b>{p.title}</b><span>из SVG</span></div>)}
+      <details className="cfg-sec">
+        <summary>Группы SVG<i>{parsed.groups.length}</i></summary>
+        {parsed.groups.map((g) => (
+          <div key={g.id} className="grp-cfg">
+            <TextField label={g.id || '(без id)'} owner={floorId + ':' + g.id} value={g.title} onCommit={(v) => setGroupCfg(floorId, g.id, { title: v })} />
+            {(g.role === 'base' || g.role === 'block') && <label className="check compact"><input type="checkbox" checked={g.walk} onChange={(e) => setGroupCfg(floorId, g.id, { walk: e.target.checked })} />Проходимая по заливке</label>}
+            <div className="two">
+              <select value={g.role} onChange={(e) => setGroupCfg(floorId, g.id, { role: e.target.value as never })}>
+                {Object.entries(ROLE_LABEL).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+              </select>
+              {(g.role === 'walkable' || g.role === 'obstacle' || g.role === 'places') && (
+                <select value={g.forGroup} onChange={(e) => setGroupCfg(floorId, g.id, { for: e.target.value })}>
+                  <option value="">всегда</option>
+                  {blockIds.map((b) => <option key={b.id} value={b.id}>с блоком: {b.title}</option>)}
+                </select>
+              )}
+            </div>
+          </div>
+        ))}
+      </details>
+
+      <details className="cfg-sec">
+        <summary>Места для навигатора<i>{svgPlaces.length + userPlaces.length}</i></summary>
+        {svgPlaces.map((p) => <div key={p.id} className="place-ro"><b>{p.title}</b><span>из SVG</span></div>)}
       {userPlaces.map((p) => (
         <div key={p.id} className="place-row">
           <TextField label="Название" owner={floorId + ':' + p.id} value={p.title} onCommit={(v) => patchPlace(floorId, p.id, { title: v })} />
@@ -722,6 +723,7 @@ function FloorConfig({ floorId, onReplace }: { floorId: string; onReplace: () =>
         addPlace(floorId, { title: 'Новое место', x: c.floorId === floorId ? c.x : vb.x + vb.w / 2, y: c.floorId === floorId ? c.y : vb.y + vb.h / 2, r: Math.max(30, vb.w * 0.025) });
         store.set({ showWalkable: true });
       }}><Icon name="pin" size={18} />Добавить место</button>
+      </details>
     </div>
   );
 }

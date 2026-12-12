@@ -96,16 +96,11 @@ export function ScheduleEditor() {
             <li key={ev.id} className={ev.id === sel ? 'sel' : ''}>
               <button className="name" onClick={() => store.set({ scheduleSel: ev.id })}>
                 <b className="mono">{ev.start}</b>
-                <span className="col">
-                  <span className="t">{ev.title || '(без названия)'}</span>
-                  <span className="sub">
-                    {loc
-                      ? <span className="where"><Icon name="pin" size={13} />{ev.locationText || placeLabel(project, ev.locationId)}</span>
-                      : <span className="miss">место не указано</span>}
-                    {ev.status !== 'normal' && <span className="chip">{ev.status === 'moved' ? 'перенос' : 'отмена'}</span>}
-                    {ev.status === 'moved' && ev.movedFrom && <span className="from">было: {ev.movedFrom}</span>}
-                  </span>
-                </span>
+                <span className="t">{ev.title || '(без названия)'}</span>
+                {ev.status !== 'normal' && <span className="chip">{ev.status === 'moved' ? 'перенос' : 'отмена'}</span>}
+                {loc
+                  ? <span className="where"><Icon name="pin" size={12} /><span>{ev.locationText || placeLabel(project, ev.locationId)}</span></span>
+                  : <span className="miss">место не указано</span>}
               </button>
             </li>
           ))}

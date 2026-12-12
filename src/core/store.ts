@@ -46,6 +46,8 @@ export interface AppState {
   project: Project;
   mode: Mode;
   floorId: string;
+  /** выбранный этаж в редакторе: подсветка на «Все этажи» и цель «Настройки этажа» */
+  floorSel: string | null;
   selection: string[];
   multi: boolean;
   showWalkable: boolean;
@@ -77,6 +79,7 @@ class Store {
     project: createProject(),
     mode: 'view',
     floorId: 'floor-1',
+    floorSel: null,
     selection: [],
     multi: false,
     showWalkable: false,

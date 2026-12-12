@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Asset, Item } from '../core/types';
+import type { Asset, FloorState, Item } from '../core/types';
 import { parseFloor } from './floors';
-import { patchItems, setFloor, store, useStore } from '../core/store';
+import { patchItems, store, useStore } from '../core/store';
 import { bounds, clamp, deg, normAngle, snapAngle, toLocal } from '../core/geometry';
 import { iconDef } from '../ui/Icon';
 import { floorLevel, floorOrder, floorTitle, isPoint, placeDefs, pointFromItem } from './nav';
@@ -21,13 +21,14 @@ export const viewApi = {
 
 interface View { k: number; tx: number; ty: number }
 interface Pt { x: number; y: number }
-interface Ptr extends Pt { down: string | null; downKind: 'handle' | 'item' | 'flabel' | null; mod: boolean; flMode?: 'move' | 'rot' }
+interface Ptr extends Pt { down: string | null; downKind: 'handle' | 'item' | 'flabel' | 'floor' | null; mod: boolean; flMode?: 'move' | 'rot' }
 
 type Gesture =
   | { t: 'pan'; s: Pt; tx0: number; ty0: number; moved: boolean; tapItem: string | null }
   | { t: 'drag'; ids: string[]; start: Item[]; s: Pt; moved: boolean }
   | { t: 'handle'; kind: string; snap: Item; startLocal: Pt }
-  | { t: 'flabel'; mode: 'move' | 'rot'; id: string; s: Pt; base: { x: number; y: number; rot: number }; c: Pt; moved: boolean }
+  | { t: 'flabel'; mode: 'move' | 'rot'; id: string; s: Pt; base: { x: number; y: number; rot: number }; c: Pt; ha: number; moved: boolean }
+  | { t: 'fmove'; id: string; s: Pt; base: { ox: number; oy: number }; moved: boolean }
   | { t: 'marquee'; s: Pt; add: string[] }
   | { t: 'vpinch'; d0: number; c0: Pt; v0: View }
   | { t: 'ipinch'; snap: Item; d0: number; a0: number; c0: Pt };
@@ -77,7 +78,7 @@ export function MapCanvas() {
     for (const f of floors) { const v = f.parsed.viewBox; x0 = Math.min(x0, v.x + f.ox); y0 = Math.min(y0, v.y + f.oy); x1 = Math.max(x1, v.x + v.w + f.ox); y1 = Math.max(y1, v.y + v.h + f.oy); }
     return Number.isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: 100, h: 100 };
   }, [floors]);
-  const items = useMemo(() => project.items.filter((i) => ids.includes(i.floorId)), [project.items, floorId, project.floorOrder]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => project.items.filter((i) => ids.includes(i.floorId)), [project.items, project.floors, floorId, project.floorOrder]); // eslint-disable-line react-hooks/exhaustive-deps
   const assets = project.assets;
   const bboxRef = useRef(bbox); bboxRef.current = bbox;
   const floorsRef = useRef(floors); floorsRef.current = floors;
@@ -233,15 +234,21 @@ export function MapCanvas() {
   const toW = (p: Pt): Pt => ({ x: (p.x - view.current.tx) / view.current.k, y: (p.y - view.current.ty) / view.current.k });
   const itemById = (id: string) => store.state.project.items.find((i) => i.id === id)!;
   const localOf = (it: Item, w: Pt) => { const o = offOf(it.floorId); return toLocal(it, w.x - o.x, w.y - o.y); };
-  /** подпись этажа: текущее положение (или умолчание) и смещение этажа на общей карте */
+  /** подпись этажа: текущее положение (или умолчание), смещение этажа и угол ручки вращения */
   const labelOf = (id: string) => {
     const f = floorsRef.current.find((q) => q.id === id);
     const fs = store.state.project.floors[id];
     if (!f || !fs) return null;
     const vb = f.parsed.viewBox;
     const cur = fs.label ?? { x: vb.x + 8, y: vb.y - 10, rot: 0 };
-    return { cur, ox: f.ox, oy: f.oy };
+    const fsz = Math.max(14, vb.w * 0.012);
+    const ha = Math.atan2(-fsz * 0.4, (fs.title ?? '').length * fsz * 0.6 + 32);
+    return { cur, ox: f.ox, oy: f.oy, ha };
   };
+
+  /** изменение этажа внутри жеста — одна запись в истории на весь жест */
+  const patchFloorLive = (id: string, patch: Partial<FloorState>) =>
+    store.updateGesture((p) => (p.floors[id] ? { ...p, floors: { ...p.floors, [id]: { ...p.floors[id], ...patch } } } : p));
 
   const startSingle = (id: number) => {
     const p = ptrs.current.get(id)!;
@@ -258,7 +265,15 @@ export function MapCanvas() {
       const lb = labelOf(p.down);
       if (lb) {
         store.beginGesture();
-        gest.current = { t: 'flabel', mode: p.flMode ?? 'move', id: p.down, s: { x: p.x, y: p.y }, base: lb.cur, c: { x: lb.cur.x + lb.ox, y: lb.cur.y + lb.oy }, moved: false };
+        gest.current = { t: 'flabel', mode: p.flMode ?? 'move', id: p.down, s: { x: p.x, y: p.y }, base: lb.cur, c: { x: lb.cur.x + lb.ox, y: lb.cur.y + lb.oy }, ha: lb.ha, moved: false };
+        return;
+      }
+    }
+    if (editing && all && !p.mod && p.downKind === 'floor' && p.down) {
+      const fs = store.state.project.floors[p.down];
+      if (fs) {
+        store.beginGesture();
+        gest.current = { t: 'fmove', id: p.down, s: { x: p.x, y: p.y }, base: { ox: fs.ox ?? 0, oy: fs.oy ?? 0 }, moved: false };
         return;
       }
     }
@@ -276,7 +291,7 @@ export function MapCanvas() {
         return;
       }
     }
-    if (editing && !p.downKind && p.mod) {
+    if (editing && (!p.downKind || p.downKind === 'floor') && p.mod) {
       gest.current = { t: 'marquee', s: { x: p.x, y: p.y }, add: st.selection };
       return;
     }
@@ -287,7 +302,7 @@ export function MapCanvas() {
   const endGesture = () => {
     flush();
     const g = gest.current;
-    if (g && (g.t === 'drag' || g.t === 'handle' || g.t === 'ipinch' || g.t === 'flabel')) store.endGesture();
+    if (g && (g.t === 'drag' || g.t === 'handle' || g.t === 'ipinch' || g.t === 'flabel' || g.t === 'fmove')) store.endGesture();
     if (g && g.t === 'marquee') setMarquee(null);
     gest.current = null;
   };
@@ -296,13 +311,14 @@ export function MapCanvas() {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     stopInertia();
     try { box.current!.setPointerCapture(e.pointerId); } catch { /* синтетические события */ }
-    const el = (e.target as Element).closest('[data-handle],[data-item],[data-flabel],[data-flrot]');
+    const el = (e.target as Element).closest('[data-handle],[data-item],[data-flabel],[data-flrot],[data-floormove]');
     const handle = el?.getAttribute('data-handle') ?? null;
     const item = handle ? null : el?.getAttribute('data-item') ?? null;
     const fl = !handle && !item && el
       ? (el.hasAttribute('data-flrot') ? { id: el.getAttribute('data-flrot'), mode: 'rot' as const } : el.hasAttribute('data-flabel') ? { id: el.getAttribute('data-flabel'), mode: 'move' as const } : null)
       : null;
-    ptrs.current.set(e.pointerId, { ...local(e), down: handle ?? item ?? fl?.id ?? null, downKind: handle ? 'handle' : item ? 'item' : fl ? 'flabel' : null, flMode: fl?.mode, mod: e.ctrlKey || e.metaKey || e.shiftKey });
+    const fm = !handle && !item && !fl ? el?.getAttribute('data-floormove') ?? null : null;
+    ptrs.current.set(e.pointerId, { ...local(e), down: handle ?? item ?? fl?.id ?? fm ?? null, downKind: handle ? 'handle' : item ? 'item' : fl ? 'flabel' : fm ? 'floor' : null, flMode: fl?.mode, mod: e.ctrlKey || e.metaKey || e.shiftKey });
     if (ptrs.current.size === 1) startSingle(e.pointerId);
     else if (ptrs.current.size === 2) {
       hadPinch.current = true;
@@ -366,10 +382,16 @@ export function MapCanvas() {
       const dx = (p.x - g.s.x) / view.current.k, dy = (p.y - g.s.y) / view.current.k;
       schedule(() => {
         if (g.mode === 'rot') {
-          const a = Math.round((Math.atan2(w.y - g.c.y, w.x - g.c.x) * 180) / Math.PI + 90);
-          setFloor(g.id, { label: { ...g.base, rot: a } });
-        } else setFloor(g.id, { label: { ...g.base, x: g.base.x + dx, y: g.base.y + dy } });
+          // угол указателя относительно центра подписи минус угол самой ручки — без скачка при захвате
+          const a = Math.round(((Math.atan2(w.y - g.c.y, w.x - g.c.x) - g.ha) * 180) / Math.PI);
+          patchFloorLive(g.id, { label: { ...g.base, rot: a } });
+        } else patchFloorLive(g.id, { label: { ...g.base, x: g.base.x + dx, y: g.base.y + dy } });
       });
+    } else if (g.t === 'fmove') {
+      if (!g.moved && Math.hypot(p.x - g.s.x, p.y - g.s.y) < 3) return;
+      g.moved = true;
+      const dx = (p.x - g.s.x) / view.current.k, dy = (p.y - g.s.y) / view.current.k;
+      schedule(() => patchFloorLive(g.id, { ox: g.base.ox + dx, oy: g.base.oy + dy }));
     } else if (g.t === 'vpinch') {
       const [a, b] = Array.from(ptrs.current.values());
       if (!b) return;
@@ -414,6 +436,10 @@ export function MapCanvas() {
         const hit = st0.project.items.filter((i) => ids.includes(i.floorId) && !i.hidden).filter((i) => { const o = offOf(i.floorId); return i.x + o.x >= a.x && i.x + o.x <= b.x && i.y + o.y >= a.y && i.y + o.y <= b.y; }).map((i) => i.id);
         store.set({ selection: Array.from(new Set([...g.add, ...hit])) });
       }
+    }
+    // тап по этажу на «Все этажи» — выделить этаж, не меняя показ на карте
+    if (g && g.t === 'fmove' && !g.moved && e.type === 'pointerup') {
+      if (st0.floorSel !== g.id || st0.selection.length || st0.placeSel) store.set({ floorSel: g.id, selection: [], placeSel: null });
     }
     if (g && g.t === 'pan' && !g.moved && ptrs.current.size === 1 && e.type === 'pointerup') {
       // тап
@@ -467,6 +493,7 @@ export function MapCanvas() {
   };
 
   /* ---------- отрисовка ---------- */
+  const ed = mode === 'edit';
   const handleR = (window.matchMedia?.('(pointer: coarse)').matches ? 15 : 10) / zoom;
   const sel = selection.map((id) => items.find((i) => i.id === id)).filter(Boolean) as Item[];
   const single = mode === 'edit' && sel.length === 1 && !sel[0].locked ? sel[0] : null;
@@ -483,7 +510,7 @@ export function MapCanvas() {
         <g ref={world}>
           <g className="floor" pointerEvents="none">
             {floors.map((f) => (
-              <g key={f.id} transform={`translate(${f.ox} ${f.oy})`}>
+              <g key={f.id} transform={`translate(${f.ox} ${f.oy})`} style={ed && all ? { pointerEvents: 'auto' } : undefined} data-floormove={ed && all ? f.id : undefined}>
                 {f.parsed.groups.map((g) => {
                   if (g.role === 'walkable' || g.role === 'obstacle') return showWalkable && mode === 'edit' ? <g key={g.id} opacity={g.role === 'walkable' ? 0.28 : 0.6} dangerouslySetInnerHTML={{ __html: g.markup }} /> : null;
                   if (g.role === 'places' || g.role === 'ignore') return null;
@@ -495,7 +522,6 @@ export function MapCanvas() {
                   const title = f.fs.title ?? '';
                   const L = f.fs.label ?? { x: vb.x + 8, y: vb.y - 10, rot: 0 };
                   const tw = title.length * fsz * 0.6;
-                  const ed = mode === 'edit';
                   return (
                     <g transform={`translate(${L.x} ${L.y}) rotate(${L.rot})`} style={ed ? { pointerEvents: 'auto', cursor: 'move' } : undefined} data-flabel={ed ? f.id : undefined}>
                       {ed && (
