@@ -369,18 +369,25 @@ export function planRoute(project: Project, fromIn: NavPoint, toIn: NavPoint): R
     for (const l of it.nav.links) {
       const o = items.get(l);
       if (!o || !o.nav || o.hidden) continue;
-      const ord = floorOrder(project); const di = Math.abs(ord.indexOf(it.floorId) - ord.indexOf(o.floorId));
-      addEdge(it.id, o.id, (it.nav.kind === 'elevator' ? 90 : 60) + 25 * di);
+      // переход между этажами не зависит от «длины» лестницы: все лестницы равны
+      addEdge(it.id, o.id, it.nav.kind === 'elevator' ? 90 : 60);
     }
   }
 
   const pathCache = new Map<string, PathResult | null>();
   const walk = (a: Node, b: Node): PathResult | null => {
-    const k = [a.id, b.id].sort().join('>');
-    if (!pathCache.has(k)) { const g = grid(a.floorId); pathCache.set(k, findPath(g, a, b, extras.get(a.floorId))); }
+    // каноническое направление пары: кэш всегда хранит путь от меньшего id к большему,
+    // иначе стрелки маршрута могли рисоваться в обратную сторону
+    const asc = a.id <= b.id;
+    const k = (asc ? a.id : b.id) + '>' + (asc ? b.id : a.id);
+    if (!pathCache.has(k)) {
+      const lo = asc ? a : b, hi = asc ? b : a;
+      const g = grid(lo.floorId);
+      pathCache.set(k, findPath(g, lo, hi, extras.get(lo.floorId)));
+    }
     const r = pathCache.get(k)!;
     if (!r) return null;
-    return a.id <= b.id ? r : { points: [...r.points].reverse(), length: r.length };
+    return asc ? r : { points: [...r.points].reverse(), length: r.length };
   };
 
   // Дейкстра с ленивым вычислением пеших рёбер
@@ -437,4 +444,27 @@ export function planRoute(project: Project, fromIn: NavPoint, toIn: NavPoint): R
   }
   const total = legs.reduce((s, l) => s + l.length, 0) + transitions.length * 60;
   return { from, to, legs, transitions, steps, total };
+}
+
+/** ломаная маршрута → гладкая кривая: центрипетальный Catmull-Rom, проходит через все точки */
+export function smoothPath(pts: { x: number; y: number }[], samples = 8): { x: number; y: number }[] {
+  const n = pts.length;
+  if (n < 3) return pts;
+  const P = (i: number) => pts[i < 0 ? 0 : i > n - 1 ? n - 1 : i];
+  const gap = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(1e-3, Math.hypot(b.x - a.x, b.y - a.y));
+  const out: { x: number; y: number }[] = [];
+  for (let i = 0; i + 1 < n; i++) {
+    const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    const t0 = 0, t1 = Math.sqrt(gap(p0, p1)), t2 = t1 + Math.sqrt(gap(p1, p2)), t3 = t2 + Math.sqrt(gap(p2, p3));
+    for (let s = i === 0 ? 0 : 1; s <= samples; s++) {
+      const t = t1 + ((t2 - t1) * s) / samples;
+      const mix = (a: { x: number; y: number }, b: { x: number; y: number }, ta: number, tb: number) => {
+        const w = tb - ta || 1e-6;
+        return { x: ((tb - t) * a.x + (t - ta) * b.x) / w, y: ((tb - t) * a.y + (t - ta) * b.y) / w };
+      };
+      const a1 = mix(p0, p1, t0, t1), a2 = mix(p1, p2, t1, t2), a3 = mix(p2, p3, t2, t3);
+      out.push(mix(mix(a1, a2, t0, t2), mix(a2, a3, t1, t3), t1, t2));
+    }
+  }
+  return out;
 }

@@ -4,7 +4,7 @@ import { parseFloor } from './floors';
 import { patchItems, store, useStore } from '../core/store';
 import { bounds, clamp, deg, normAngle, snapAngle, toLocal } from '../core/geometry';
 import { iconDef } from '../ui/Icon';
-import { floorLevel, floorOrder, floorTitle, isPoint, placeDefs, pointFromItem } from './nav';
+import { floorLevel, floorOrder, floorTitle, isPoint, placeDefs, pointFromItem, smoothPath } from './nav';
 import { useEvents, eventsAt } from '../core/schedule';
 
 /* ---------- публичный API для кнопок (приблизить, вписать, центр экрана) ---------- */
@@ -548,16 +548,16 @@ export function MapCanvas() {
           )}
           <g className="route" pointerEvents="none">
             {route && route.legs.filter((l) => all || l.floorId === floorId).map((l, i) => {
-              const pts = l.points.map((p) => routePt(l.floorId, p.x, p.y));
+              const pts = smoothPath(l.points.map((p) => routePt(l.floorId, p.x, p.y)));
               const d = 'M' + pts.map((q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('L');
-              // стрелки направления: вдоль пути с постоянным шагом
+              // стрелки направления: вдоль сглаженного пути, шаг задан в экранных единицах
               const marks: ReactNode[] = [];
-              const step = 190, size = 15 / zoom;
-              let acc = 0, next = step * 0.6;
+              const step = 170 / zoom, size = 15 / zoom;
+              let acc = 0, next = step * 0.55;
               for (let k = 1; k < pts.length; k++) {
                 const a = pts[k - 1], b = pts[k];
                 const seg = Math.hypot(b.x - a.x, b.y - a.y);
-                if (seg < 1) continue;
+                if (seg < 0.5) continue;
                 const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
                 while (acc + seg >= next) {
                   const t = (next - acc) / seg;
@@ -582,7 +582,17 @@ export function MapCanvas() {
             })}
             {all && route && route.transitions.map((t, i) => {
               const a = routePt(t.fromFloor, t.fromX, t.fromY), b = routePt(t.toFloor, t.toX, t.toY);
-              return <line key={'tl' + i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#2f6fdb" strokeWidth={4} strokeDasharray="2 10" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="route-flow" />;
+              const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), s = 11 / zoom;
+              return (
+                <g key={'tl' + i}>
+                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#2f6fdb" strokeWidth={4} strokeDasharray="2 10" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="route-flow" />
+                  {len > 50 && (
+                    <g transform={`translate(${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}) rotate(${((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1)})`}>
+                      <path d={`M${-s * 0.5} ${-s * 0.72} L${s * 0.8} 0 L${-s * 0.5} ${s * 0.72} Z`} fill="#2f6fdb" stroke="#fff" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                    </g>
+                  )}
+                </g>
+              );
             })}
           </g>
           {floors.map((f) => (

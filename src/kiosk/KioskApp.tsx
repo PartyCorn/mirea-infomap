@@ -8,6 +8,7 @@ import { FloorSwitch, PointCard, QuickChips, RouteBar, RouteCard } from './MapOv
 import { Panel } from './Panel';
 import { Picker, QrModal } from './Modals';
 import { PinPad } from './PinPad';
+import { PointerTrail } from './PointerTrail';
 import { enterEditor } from './secret';
 import { fmtMin, useClock } from '../core/time';
 
@@ -91,6 +92,7 @@ export function KioskApp() {
     <div className={'kiosk' + (ui.panelOpen ? '' : ' wide')}>
       <section className="k-stage">
         <MapCanvas />
+        <PointerTrail />
         <Header />
         <TopPills />
         <QuickChips />
