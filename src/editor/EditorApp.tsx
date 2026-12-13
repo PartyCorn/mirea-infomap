@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react';
 import { MapCanvas, viewApi } from '../map/MapCanvas';
 import { Icon } from '../ui/Icon';
 import { IconBtn, Inspector, LeftPanel, addFiles } from './MapPanels';
+import { Text } from './forms';
 import { ScheduleEditor } from './ScheduleEditor';
 import { ContentEditor } from './ContentEditor';
 import { SettingsEditor } from './SettingsEditor';
 import { duplicateItems, patchItems, removeItems, store, useStore, type EditorSection } from '../core/store';
 import { chooseAndImport, exportToFile, importFile } from '../core/transfer';
 import { exitEditor } from '../kiosk/secret';
+import { flushSave } from '../core/persist';
 import { quitApp, isTauri } from '../core/platform';
 import { askConfirm } from '../core/store';
 import mireaLogo from '../assets/mirea-logo.png';
@@ -38,13 +40,15 @@ export function EditorApp() {
       if (mod && e.code === 'KeyY') { e.preventDefault(); store.redo(); return; }
       if (st.section !== 'map') return;
       if (mod && e.code === 'KeyD' && st.selection.length) { e.preventDefault(); duplicateItems(st.selection); }
-      else if (mod && e.code === 'KeyA') { e.preventDefault(); store.set({ selection: st.project.items.filter((i) => i.floorId === st.floorId && !i.hidden).map((i) => i.id) }); }
+      else if (mod && e.code === 'KeyA') { e.preventDefault(); store.set({ selection: st.project.items.filter((i) => (st.floorId === 'all' || i.floorId === st.floorId) && !st.project.floors[i.floorId]?.hidden && !i.hidden).map((i) => i.id) }); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && st.selection.length) { e.preventDefault(); removeItems(st.selection); }
       else if (e.key === 'Escape') store.set({ selection: [], nav: { ...st.nav, pick: null } });
       else if (e.key.startsWith('Arrow') && st.selection.length) {
         e.preventDefault();
         const d = e.shiftKey ? 10 : 1;
-        patchItems(st.selection, (it) => ({ x: it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0), y: it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0) }));
+        const movable = st.project.items.filter((it) => st.selection.includes(it.id) && !it.locked);
+        if (!movable.length) return;
+        patchItems(movable.map((it) => it.id), (it) => ({ x: it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0), y: it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0) }));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -66,7 +70,7 @@ export function EditorApp() {
   }, []);
 
   const toPreview = () => { store.set({ mode: 'view', selection: [], multi: false }); store.resetKiosk(); };
-  const closeApp = () => askConfirm({ title: 'Закрыть приложение?', text: 'Киоск придётся запустить заново.', ok: 'Закрыть', run: () => void quitApp() });
+  const closeApp = () => askConfirm({ title: 'Закрыть приложение?', text: 'Киоск придётся запустить заново.', ok: 'Закрыть', run: async () => { if (await flushSave()) await quitApp(); } });
 
   return (
     <div className="app edit">
@@ -77,7 +81,7 @@ export function EditorApp() {
         <div className="segmented" role="tablist">
           {SECTIONS.map(([id, t, ic]) => <button key={id} role="tab" aria-selected={section === id} className={section === id ? 'on' : ''} onClick={() => store.set({ section: id })}><Icon name={ic} size={18} /><span className="lbl">{t}</span></button>)}
         </div>
-        <div className="proj-name"><input value={name} aria-label="Название проекта" onChange={(e) => store.set({ project: { ...store.state.project, name: e.target.value } })} onBlur={() => store.commit((p) => ({ ...p }))} /></div>
+        <div className="proj-name"><Text value={name} ariaLabel="Название проекта" onCommit={(value) => store.commit((p) => ({ ...p, name: value }))} /></div>
         <div className="spacer" />
         <div className="actions">
           <IconBtn icon="undo" title="Отменить (Ctrl+Z)" disabled={!canUndo} onClick={() => store.undo()} />

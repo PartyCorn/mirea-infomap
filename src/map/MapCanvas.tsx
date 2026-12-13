@@ -512,9 +512,10 @@ export function MapCanvas() {
             {floors.map((f) => (
               <g key={f.id} transform={`translate(${f.ox} ${f.oy})`} style={ed && all ? { pointerEvents: 'auto' } : undefined} data-floormove={ed && all ? f.id : undefined}>
                 {f.parsed.groups.map((g) => {
-                  if (g.role === 'walkable' || g.role === 'obstacle') return showWalkable && mode === 'edit' ? <g key={g.id} opacity={g.role === 'walkable' ? 0.28 : 0.6} dangerouslySetInnerHTML={{ __html: g.markup }} /> : null;
-                  if (g.role === 'places' || g.role === 'ignore') return null;
-                  return f.fs.hiddenGroups.includes(g.id) ? null : <g key={g.id} data-group={g.id} dangerouslySetInnerHTML={{ __html: g.markup }} />;
+                  const overlay = g.role === 'walkable' || g.role === 'obstacle';
+                  if (overlay ? !showWalkable || !ed : g.role === 'places' || g.role === 'ignore' || f.fs.hiddenGroups.includes(g.id)) return null;
+                  const vb = f.parsed.viewBox;
+                  return <image key={g.id} href={g.imageUrl} x={vb.x} y={vb.y} width={vb.w} height={vb.h} opacity={overlay ? (g.role === 'walkable' ? 0.28 : 0.6) : 1} />;
                 })}
                 {all && (() => {
                   const vb = f.parsed.viewBox;

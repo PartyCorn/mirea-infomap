@@ -6,8 +6,8 @@ const K = Array.from({ length: 64 }, (_, i) => {
 });
 
 /** SHA-256 без зависимостей от crypto.subtle (в части WebView он недоступен) */
-export function sha256(text: string): string {
-  const bytes = Array.from(new TextEncoder().encode(text));
+export function sha256(input: string | Uint8Array): string {
+  const bytes = Array.from(typeof input === 'string' ? new TextEncoder().encode(input) : input);
   const l = bytes.length * 8;
   bytes.push(0x80);
   while (bytes.length % 64 !== 56) bytes.push(0);

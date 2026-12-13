@@ -20,15 +20,15 @@ export function builtinFloor(id: string): FloorState {
   return { hiddenGroups: [], svg: SOURCES[id], title: builtinTitle(id), short: SHORT[id], level: LEVELS[id], ox: 0, oy: 0, rev: BUILTIN_REV, custom: false };
 }
 
-const cache = new Map<string, ParsedFloor>();
+type FloorInput = Pick<FloorState, 'svg' | 'groupCfg' | 'places'>;
+const cache = new WeakMap<FloorInput, ParsedFloor>();
 
 const ROLES: GroupRole[] = ['base', 'block', 'walkable', 'obstacle', 'places', 'ignore'];
 
 /** разбор подложки: группы верхнего уровня, роли, места. Конфиг этажа из проекта перекрывает атрибуты SVG */
-export function parseFloor(id: string, fs: Pick<FloorState, 'svg' | 'groupCfg' | 'places'>): ParsedFloor {
-  const key = id + '\u0000' + fs.svg.length + '\u0000' + fs.svg.slice(0, 80) + JSON.stringify(fs.groupCfg ?? {}) + JSON.stringify(fs.places ?? []);
-  const hit = cache.get(key);
-  if (hit) return hit;
+export function parseFloor(id: string, fs: FloorInput): ParsedFloor {
+  const hit = cache.get(fs);
+  if (hit && hit.id === id) return hit;
   const doc = new DOMParser().parseFromString(fs.svg, 'image/svg+xml');
   const root = doc.documentElement;
   const [x, y, w, h] = (root.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
@@ -46,12 +46,14 @@ export function parseFloor(id: string, fs: Pick<FloorState, 'svg' | 'groupCfg' |
           places.push({ id: `${id}:svg:${c.getAttribute('data-place') || i}`, title: c.getAttribute('data-place') || '', x: +(c.getAttribute('cx') ?? 0), y: +(c.getAttribute('cy') ?? 0), r: +(c.getAttribute('r') ?? 50), group: c.getAttribute('data-for') || forGroup || undefined });
         });
       }
-      return { id: gid, title: cfg.title || el.getAttribute('data-title') || gid, kind: el.getAttribute('data-kind') || '', role, forGroup, walk: !!cfg.walk, markup: el.innerHTML };
+      // Изображение изолирует содержимое подложки от DOM приложения.
+      const markup = el.innerHTML;
+      const image = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="' + [x, y, w, h].join(' ') + '">' + markup + '</svg>';
+      return { id: gid, title: cfg.title || el.getAttribute('data-title') || gid, kind: el.getAttribute('data-kind') || '', role, forGroup, walk: !!cfg.walk, markup, imageUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(image) };
     });
   for (const p of fs.places ?? []) places.push(p);
   const parsed: ParsedFloor = { id, viewBox: { x, y, w, h }, groups, places, svgRev: +(root.getAttribute('data-rev') || 0) };
-  if (cache.size > 80) cache.clear();
-  cache.set(key, parsed);
+  cache.set(fs, parsed);
   return parsed;
 }
 

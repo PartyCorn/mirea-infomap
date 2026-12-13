@@ -1,3 +1,4 @@
+import { prepareUploadedSvg } from '../map/floors';
 import JSZip from 'jszip';
 import type { Asset, Item, Project } from './types';
 import { SCHEMA } from './types';
@@ -123,7 +124,7 @@ export async function importProject(file: File): Promise<Project> {
   for (const [id, f] of Object.entries<any>(meta.floors || {})) {
     const svg = f.file ? zip.file(f.file) : null;
     const { file: _file, ...rest } = f;
-    project.floors[id] = { ...rest, hiddenGroups: Array.isArray(f.hiddenGroups) ? f.hiddenGroups : [], svg: svg ? await svg.async('string') : base.floors[id]?.svg ?? '' };
+    project.floors[id] = { ...rest, hiddenGroups: Array.isArray(f.hiddenGroups) ? f.hiddenGroups : [], svg: svg ? prepareUploadedSvg(await svg.async('string')) : base.floors[id]?.svg ?? '' };
   }
   if (!Object.keys(project.floors).length) project.floors = base.floors;
   for (const a of Object.values<any>(meta.assets || {})) {

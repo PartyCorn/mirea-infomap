@@ -69,6 +69,7 @@ export interface AppState {
   ui: KioskUi;
   /** растёт при каждом сбросе киоска — карта по нему возвращает общий вид */
   resetTick: number;
+  recoveryNotice: string | null;
   saveState: 'idle' | 'saving' | 'saved' | 'error';
 }
 
@@ -96,7 +97,7 @@ class Store {
     sim: defaultSim(),
     ui: defaultUi(),
     resetTick: 0,
-    saveState: 'idle',
+    saveState: 'idle', recoveryNotice: null,
     nav: { open: false, from: null, to: null, pick: null, picker: null, route: null, error: null },
   };
   private listeners = new Set<Listener>();
@@ -136,7 +137,6 @@ class Store {
     const here = project.settings.here;
     const floorId = keepFloor && (this.state.floorId === 'all' || project.floors[this.state.floorId]) ? this.state.floorId : here && project.floors[here.floorId] ? here.floorId : (project.floorOrder ?? FLOOR_ORDER).find((f) => project.floors[f]) || 'floor-1';
     this.set({ project, floorId, selection: [], past: [], future: [], ready: true });
-    this.scheduleSave();
   }
 
   /** обычное изменение с записью в историю */
@@ -384,7 +384,8 @@ export function deleteFloor(id: string) {
     const gone = new Set(p.items.filter((i) => i.floorId === id).map((i) => i.id));
     const floors = { ...p.floors }; delete floors[id];
     const items = p.items.filter((i) => i.floorId !== id).map((i) => (i.nav && i.nav.links.some((l) => gone.has(l)) ? { ...i, nav: { ...i.nav, links: i.nav.links.filter((l) => !gone.has(l)) } } : i));
-    return { ...p, floors, items, floorOrder: (p.floorOrder ?? []).filter((f) => f !== id) };
+    const settings = p.settings.here?.floorId === id ? { ...p.settings, here: null } : p.settings;
+    return { ...p, floors, items, settings, floorOrder: (p.floorOrder ?? []).filter((f) => f !== id) };
   });
   const st = store.state;
   if (st.floorId === id) store.set({ floorId: (st.project.floorOrder ?? [])[0] ?? 'floor-1', selection: [] });

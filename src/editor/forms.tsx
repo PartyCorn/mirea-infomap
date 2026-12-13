@@ -2,14 +2,14 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../ui/Icon';
 
 /** текстовое поле: значение фиксируется при уходе фокуса или Enter (без записи в историю на каждую букву) */
-export function Text({ label, value, onCommit, placeholder, wide }: { label?: string; value: string; onCommit: (v: string) => void; placeholder?: string; wide?: boolean }) {
+export function Text({ label, ariaLabel, value, onCommit, placeholder, wide }: { label?: string; ariaLabel?: string; value: string; onCommit: (v: string) => void; placeholder?: string; wide?: boolean }) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
   const done = () => { if (v !== value) onCommit(v); };
   return (
     <label className={'f' + (wide ? ' wide' : '')}>
       {label && <span>{label}</span>}
-      <input value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+      <input value={v} aria-label={ariaLabel} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
     </label>
   );
 }

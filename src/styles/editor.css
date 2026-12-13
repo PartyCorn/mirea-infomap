@@ -132,6 +132,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .quick-actions { position: absolute; left: 16px; bottom: 18px; display: flex; gap: 8px; }
 .quick-actions .btn { width: 52px; height: 52px; box-shadow: var(--shadow); }
 
+.recovery-notice { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 16px; background: #fff3cd; color: #493800; text-align: center; z-index: 20; }
 .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 14px; box-shadow: var(--shadow); z-index: 30; max-width: 80vw; }
 .modal-back { position: fixed; inset: 0; background: rgba(11,32,72,.45); display: grid; place-items: center; z-index: 40; }
 .modal { background: #fff; border-radius: 18px; padding: 22px 24px; width: min(440px, 92vw); box-shadow: var(--shadow); }

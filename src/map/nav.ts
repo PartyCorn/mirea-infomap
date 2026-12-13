@@ -80,7 +80,7 @@ const CELL = 4;
 const MIN_CLEAR = 1.5;
 
 interface Grid { w: number; h: number; x0: number; y0: number; mask: Uint8Array; dist: Float32Array }
-const gridCache = new Map<string, Grid>();
+const gridCache = new WeakMap<FloorState, Grid>();
 
 /* простейший разбор SVG-transform */
 function parseTransform(str: string): DOMMatrix {
@@ -129,8 +129,7 @@ function shapePath(el: Element, stop: Element): Path2D | null {
 
 export function getGrid(floorId: string, fs: FloorState): Grid {
   const hidden = fs.hiddenGroups;
-  const key = floorId + '|' + fs.svg.length + '|' + fs.svg.slice(0, 60) + '|' + JSON.stringify(fs.groupCfg ?? {}) + '|' + [...hidden].sort().join(',');
-  const hit = gridCache.get(key);
+  const hit = gridCache.get(fs);
   if (hit) return hit;
   const parsed: ParsedFloor = parseFloor(floorId, fs);
   const vb = parsed.viewBox;
@@ -199,8 +198,7 @@ export function getGrid(floorId: string, fs: FloorState): Grid {
     dist[i] = d;
   }
   const grid: Grid = { w, h, x0: vb.x, y0: vb.y, mask, dist };
-  if (gridCache.size > 12) gridCache.clear();
-  gridCache.set(key, grid);
+  gridCache.set(fs, grid);
   return grid;
 }
 

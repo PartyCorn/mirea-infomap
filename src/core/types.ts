@@ -185,6 +185,7 @@ export interface ParsedGroup {
   forGroup: string;
   walk: boolean;
   markup: string;
+  imageUrl: string;
 }
 
 export interface ParsedFloor {

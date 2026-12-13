@@ -17,6 +17,7 @@ export function createProject(): Project {
 
 /** приведение проекта (из браузера или файла) к текущему формату; старые версии дополняются */
 export function normalizeProject(p: Project): Project {
+  if (p.schema > SCHEMA) throw new Error('Проект создан в более новой версии приложения. Обновите приложение.');
   const d = createProject();
   const floors: Project['floors'] = { ...p.floors };
   const order = (p.floorOrder ?? FLOOR_ORDER).filter((id) => floors[id]);
@@ -53,10 +54,12 @@ export function normalizeProject(p: Project): Project {
     .filter((x) => !x.itemId || items.some((i) => i.id === x.itemId))
     .map((x) => ({ ...x, nameCustom: x.nameCustom ?? false }));
   const alive = new Set(partners.map((x) => x.id));
+  const settings = { ...d.settings, ...p.settings };
+  if (settings.here && !floors[settings.here.floorId]) settings.here = null;
   const scheduleIn = p.schedule ?? (legacy ? [] : d.schedule);
   return {
     ...p, schema: SCHEMA, rev: DATA_REV, floorOrder: order, floors, items,
-    settings: { ...d.settings, ...(p.settings ?? {}) },
+    settings,
     event: p.event ?? d.event,
     categories: p.categories ?? d.categories,
     schedule: scheduleIn.map((e) => (e.partnerId && !alive.has(e.partnerId) ? { ...e, partnerId: undefined } : e)),

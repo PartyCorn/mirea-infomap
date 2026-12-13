@@ -8,7 +8,7 @@ const core = () => import('@tauri-apps/api/core');
 
 export async function launchInfo(): Promise<LaunchInfo> {
   if (isTauri()) {
-    try { return await (await core()).invoke<LaunchInfo>('launch_info'); } catch (e) { console.warn('launch_info', e); }
+    return (await core()).invoke<LaunchInfo>('launch_info');
   }
   const q = new URLSearchParams(location.search);
   return { kiosk: q.has('kiosk'), dataDir: '' };
@@ -17,10 +17,8 @@ export async function launchInfo(): Promise<LaunchInfo> {
 /** файл мероприятия в папке данных приложения (единственный источник правды на киоске) */
 export async function readEventFile(): Promise<Uint8Array | null> {
   if (!isTauri()) return null;
-  try {
-    const buf = await (await core()).invoke<ArrayBuffer>('read_event');
-    return buf.byteLength ? new Uint8Array(buf) : null;
-  } catch (e) { console.warn('read_event', e); return null; }
+  const buf = await (await core()).invoke<ArrayBuffer>('read_event');
+  return buf.byteLength ? new Uint8Array(buf) : null;
 }
 
 export async function writeEventFile(bytes: Uint8Array): Promise<boolean> {

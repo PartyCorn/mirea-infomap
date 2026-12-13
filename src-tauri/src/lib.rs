@@ -34,6 +34,7 @@ fn launch_info(app: AppHandle) -> Result<LaunchInfo, String> {
 fn read_event(app: AppHandle) -> Result<Response, String> {
     let path = data_dir(&app)?.join(EVENT_FILE);
     match std::fs::read(&path) {
+        Ok(bytes) if bytes.is_empty() => Err("event.dodmap пуст".into()),
         Ok(bytes) => Ok(Response::new(bytes)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Response::new(Vec::<u8>::new())),
         Err(e) => Err(e.to_string()),
