@@ -1,24 +1,35 @@
 import type { FloorState, Project } from './types';
 import { DATA_REV, SCHEMA } from './types';
 import { builtinFloor, BUILTIN_REV, FLOOR_ORDER, isBuiltin } from '../map/floors';
+import { TEMPLATE } from './template';
 import {
-  defaultCareer, defaultCategories, defaultDirections, defaultEvent, defaultItems, defaultLinks, defaultQuick, defaultRegistration, defaultSchedule, defaultSettings,
+  defaultCategories, defaultDirections, defaultEvent, defaultLinks, defaultQuick, defaultRegistration, defaultSettings,
 } from './defaults';
 
+/** новый проект: карта — всегда встроенные подложки, содержимое — из шаблона (пустой шаблон = базовая основа) */
 export function createProject(): Project {
   const floors: Project['floors'] = {};
   for (const id of FLOOR_ORDER) floors[id] = builtinFloor(id);
-  return {
-    schema: SCHEMA, rev: DATA_REV, name: 'День открытых дверей ИТ', floorOrder: [...FLOOR_ORDER], floors, items: defaultItems(), assets: {},
-    settings: defaultSettings(), event: defaultEvent(), categories: defaultCategories(), schedule: defaultSchedule(), directions: defaultDirections(),
-    career: defaultCareer(), quick: defaultQuick(), links: defaultLinks(), registration: defaultRegistration(),
-  };
+  const t = TEMPLATE;
+  return normalizeProject({
+    schema: SCHEMA, rev: DATA_REV, assets: {}, floorOrder: [...FLOOR_ORDER], floors,
+    name: t.name || 'День открытых дверей ИТ',
+    settings: { ...defaultSettings(), ...t.settings },
+    event: { ...defaultEvent(), ...t.event },
+    categories: t.categories ?? defaultCategories(),
+    schedule: t.schedule ?? [],
+    items: t.items ?? [],
+    career: t.career ?? { professions: [], partners: [] },
+    directions: t.directions ?? defaultDirections(),
+    quick: t.quick ?? defaultQuick(),
+    links: t.links ?? defaultLinks(),
+    registration: t.registration ?? defaultRegistration(),
+  });
 }
 
 /** приведение проекта (из браузера или файла) к текущему формату; старые версии дополняются */
 export function normalizeProject(p: Project): Project {
   if (p.schema > SCHEMA) throw new Error('Проект создан в более новой версии приложения. Обновите приложение.');
-  const d = createProject();
   const floors: Project['floors'] = { ...p.floors };
   const order = (p.floorOrder ?? FLOOR_ORDER).filter((id) => floors[id]);
   for (const id of Object.keys(floors)) if (!order.includes(id)) order.push(id);
@@ -46,31 +57,28 @@ export function normalizeProject(p: Project): Project {
       return { ...i, nav: { ...i.nav, links } };
     });
   }
-  // проект старого формата (без контента мероприятия) получает пустую основу вместо демо-данных
-  const legacy = (p.schema ?? 1) < 3;
-  const careerIn = p.career ?? (legacy ? { professions: [], partners: [] } : d.career);
+  const careerIn = p.career ?? { professions: [], partners: [] };
   /** партнёр живёт своим стендом: метку удалили — записи о компании не остаётся */
   const partners = careerIn.partners
     .filter((x) => !x.itemId || items.some((i) => i.id === x.itemId))
     .map((x) => ({ ...x, nameCustom: x.nameCustom ?? false }));
   const alive = new Set(partners.map((x) => x.id));
-  const settings = { ...d.settings, ...p.settings };
+  const settings = { ...defaultSettings(), ...p.settings };
   if (settings.here && !floors[settings.here.floorId]) settings.here = null;
-  const scheduleIn = p.schedule ?? (legacy ? [] : d.schedule);
-  const evIn = p.event ?? d.event;
   // старый подзаголовок «Кампус А • 15 ноября • …» переносим в поле кампуса
+  const evIn = p.event ?? defaultEvent();
   const legacySub = (evIn as { subtitle?: string }).subtitle;
-  const campus = typeof evIn.campus === 'string' ? evIn.campus : legacySub ? legacySub.split('•')[0].trim() : d.event.campus;
+  const campus = typeof evIn.campus === 'string' ? evIn.campus : legacySub ? legacySub.split('•')[0].trim() : defaultEvent().campus;
   return {
     ...p, schema: SCHEMA, rev: DATA_REV, floorOrder: order, floors, items,
     settings,
-    event: { ...d.event, ...evIn, campus },
-    categories: p.categories ?? d.categories,
-    schedule: scheduleIn.map((e) => (e.partnerId && !alive.has(e.partnerId) ? { ...e, partnerId: undefined } : e)),
-    directions: p.directions ?? (legacy ? { groups: [], institutes: [] } : d.directions),
+    event: { ...defaultEvent(), ...evIn, campus },
+    categories: p.categories ?? defaultCategories(),
+    schedule: (p.schedule ?? []).map((e) => (e.partnerId && !alive.has(e.partnerId) ? { ...e, partnerId: undefined } : e)),
+    directions: p.directions ?? defaultDirections(),
     career: { ...careerIn, partners },
-    quick: p.quick ?? d.quick,
-    links: p.links ?? d.links,
-    registration: p.registration ?? d.registration,
+    quick: p.quick ?? defaultQuick(),
+    links: p.links ?? defaultLinks(),
+    registration: p.registration ?? defaultRegistration(),
   };
 }

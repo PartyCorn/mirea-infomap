@@ -1,0 +1,466 @@
+{
+  "name": "День открытых дверей ИТ",
+  "items": [
+    {
+      "rot": 0,
+      "opacity": 1,
+      "flipX": false,
+      "locked": false,
+      "hidden": false,
+      "id": "stairs-1-left",
+      "floorId": "floor-1",
+      "type": "marker",
+      "name": "Лестница 1 этажа (лево)",
+      "x": 1154.5,
+      "y": 618,
+      "w": 30,
+      "h": 30,
+      "tag": "stairs",
+      "marker": {
+        "variant": "icon",
+        "label": "",
+        "color": "#7C8085",
+        "icon": "stairs",
+        "shape": "outline"
+      },
+      "nav": {
+        "kind": "stairs",
+        "links": [
+          "stairs-2-left",
+          "stairs-m1-left"
+        ]
+      }
+    },
+    {
+      "rot": 0,
+      "opacity": 1,
+      "flipX": false,
+      "locked": false,
+      "hidden": false,
+      "id": "stairs-1-right",
+      "floorId": "floor-1",
+      "type": "marker",
+      "name": "Лестница 1 этажа (право)",
+      "x": 1375,
+      "y": 619,
+      "w": 30,
+      "h": 30,
+      "tag": "stairs",
+      "marker": {
+        "variant": "icon",
+        "label": "",
+        "color": "#7C8085",
+        "icon": "stairs",
+        "shape": "outline"
+      },
+      "nav": {
+        "kind": "stairs",
+        "links": [
+          "stairs-2-right",
+          "stairs-m1-right"
+        ]
+      }
+    },
+    {
+      "rot": 0,
+      "opacity": 1,
+      "flipX": false,
+      "locked": false,
+      "hidden": false,
+      "id": "stairs-2-left",
+      "floorId": "floor-2",
+      "type": "marker",
+      "name": "Лестница 2 этажа (лево)",
+      "x": 1155,
+      "y": 121,
+      "w": 30,
+      "h": 30,
+      "tag": "stairs",
+      "marker": {
+        "variant": "icon",
+        "label": "",
+        "color": "#7C8085",
+        "icon": "stairs",
+        "shape": "outline"
+      },
+      "nav": {
+        "kind": "stairs",
+        "links": [
+          "stairs-1-left"
+        ]
+      }
+    },
+    {
+      "rot": 0,
+      "opacity": 1,
+      "flipX": false,
+      "locked": false,
+      "hidden": false,
+      "id": "stairs-2-right",
+      "floorId": "floor-2",
+      "type": "marker",
+      "name": "Лестница 2 этажа (право)",
+      "x": 1376,
+      "y": 121,
+      "w": 30,
+      "h": 30,
+      "tag": "stairs",
+      "marker": {
+        "variant": "icon",
+        "label": "",
+        "color": "#7C8085",
+        "icon": "stairs",
+        "shape": "outline"
+      },
+      "nav": {
+        "kind": "stairs",
+        "links": [
+          "stairs-1-right"
+        ]
+      }
+    },
+    {
+      "rot": 0,
+      "opacity": 1,
+      "flipX": false,
+      "locked": false,
+      "hidden": false,
+      "id": "stairs-m1-left",
+      "floorId": "floor-m1-a",
+      "type": "marker",
+      "name": "Лестница −1 этажа (лево)",
+      "x": 551.5,
+      "y": 1196,
+      "w": 30,
+      "h": 30,
+      "tag": "stairs",
+      "marker": {
+        "variant": "icon",
+        "label": "",
+        "color": "#7C8085",
+        "icon": "stairs",
+        "shape": "outline"
+      },
+      "nav": {
+        "kind": "stairs",
+        "links": [
+          "stairs-1-left"
+        ]
+      }
+    },
+    {
+      "rot": 0,
+      "opacity": 1,
+      "flipX": false,
+      "locked": false,
+      "hidden": false,
+      "id": "stairs-m1-right",
+      "floorId": "floor-m1-a",
+      "type": "marker",
+      "name": "Лестница −1 этажа (право)",
+      "x": 769,
+      "y": 1196,
+      "w": 30,
+      "h": 30,
+      "tag": "stairs",
+      "marker": {
+        "variant": "icon",
+        "label": "",
+        "color": "#7C8085",
+        "icon": "stairs",
+        "shape": "outline"
+      },
+      "nav": {
+        "kind": "stairs",
+        "links": [
+          "stairs-1-right"
+        ]
+      }
+    }
+  ],
+  "assets": {
+    "r0m2cq9g1r7a": {
+      "id": "r0m2cq9g1r7a",
+      "name": "vk-svgrepo-com.svg",
+      "mime": "image/svg+xml",
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9IiMwMDAwMDAiIHdpZHRoPSI4MDBweCIgaGVpZ2h0PSI4MDBweCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJtMjMuNDU2IDUuNzg0Yy0uMjcuODQ5LS42MzQgMS41ODgtMS4wOSAyLjI1OWwuMDE5LS4wM3EtLjY3MiAxLjEyLTEuNjA1IDIuNTg4LS44IDEuMTU5LS44NDcgMS4yYy0uMTM4LjE3My0uMjM0LjM4NS0uMjY3LjYxOGwtLjAwMS4wMDdjLjAyNy4yMTIuMTI1LjM5Ny4yNjguNTM1bC40LjQ0NnEzLjIxIDMuMjk5IDMuNjExIDQuNTQ4Yy4wMzUuMDkyLjA1NS4xOTguMDU1LjMwOSAwIC4xOTQtLjA2Mi4zNzMtLjE2Ny41MmwuMDAyLS4wMDNjLS4xNzYuMTgxLS40MjIuMjkzLS42OTQuMjkzLS4wMyAwLS4wNjEtLjAwMS0uMDktLjAwNGguMDA0LTIuNjMxYy0uMDAxIDAtLjAwMyAwLS4wMDUgMC0uMzM3IDAtLjY0Ny0uMTE4LS44OS0uMzE0bC4wMDMuMDAyYy0uMzU0LS4yOTEtLjY2OS0uNjA2LS45NTEtLjk0OGwtLjAwOS0uMDEycS0uNjkxLS43ODEtMS4yMjYtMS4zMTUtMS43ODItMS42OTQtMi42My0xLjY5NGMtLjAyMS0uMDAyLS4wNDUtLjAwMy0uMDctLjAwMy0uMTY1IDAtLjMxOS4wNTEtLjQ0Ni4xMzhsLjAwMy0uMDAyYy0uMTA0LjEzLS4xNjcuMjk4LS4xNjcuNDc5IDAgLjAzNi4wMDIuMDcuMDA3LjEwNXYtLjAwNGMtLjAyNy4zMTQtLjA0My42NzktLjA0MyAxLjA0OCAwIC4xMTkuMDAyLjIzNy4wMDUuMzU1di0uMDE3IDEuMTU5Yy4wMS4wNDcuMDE2LjEwMS4wMTYuMTU2IDAgLjI0Mi0uMTEuNDU4LS4yODIuNjAxbC0uMDAxLjAwMWMtLjM4Ny4xNzctLjgzOS4yODEtMS4zMTYuMjgxLS4xMDIgMC0uMjAyLS4wMDUtLjMwMS0uMDE0bC4wMTMuMDAxYy0xLjU3NC0uMDMtMy4wMzQtLjQ5MS00LjI3NS0xLjI2OGwuMDM1LjAyYy0xLjUxMS0uOTE4LTIuNzYzLTIuMTEzLTMuNzE3LTMuNTI1bC0uMDI3LS4wNDJjLS45MDYtMS4yMDItMS43NTEtMi41Ni0yLjQ3MS0zLjk5MmwtLjA3LS4xNTRjLS40MjEtLjgwMi0uODU3LTEuNzg4LTEuMjMzLTIuODAybC0uMDYtLjE4NWMtLjE1My0uNDU2LS4yNjQtLjk4Ni0uMzEtMS41MzVsLS4wMDItLjAyNXEwLS43NTguODkyLS43NThoMi42M2MuMDI0LS4wMDIuMDUyLS4wMDMuMDgxLS4wMDMuMjQ4IDAgLjQ3Ny4wODUuNjU4LjIyOGwtLjAwMi0uMDAyYy4yLjIxOS4zNDguNDg4LjQyMS43ODhsLjAwMy4wMTJjLjQ4NCAxLjM2Ny45OTcgMi41MTUgMS41ODcgMy42MTVsLS4wNjctLjEzN2MuNDgyLjk3IDEuMDE1IDEuODA1IDEuNjIzIDIuNTc2bC0uMDIzLS4wMzFxLjguOTgyIDEuMjQ4Ljk4MmMuMDA5LjAwMS4wMi4wMDEuMDMyLjAwMS4xNDggMCAuMjc3LS4wOC4zNDctLjJsLjAwMS0uMDAyYy4wNzQtLjE5LjExNy0uNDExLjExNy0uNjQxIDAtLjA0OS0uMDAyLS4wOTgtLjAwNi0uMTQ2di4wMDYtMy44NzljLS4wMjEtLjQ1Ny0uMTMzLS44ODQtLjMyLTEuMjY3bC4wMDguMDE5Yy0uMTI0LS4yNjQtLjI3My0uNDkyLS40NS0uNjk1bC4wMDMuMDA0Yy0uMTY0LS4xNjQtLjI3Ni0uMzc5LS4zMTEtLjYxOWwtLjAwMS0uMDA2YzAtLjE3LjA3OC0uMzIzLjItLjQyM2wuMDAxLS4wMDFjLjEyMS0uMTExLjI4My0uMTc4LjQ2LS4xNzhoLjAwOCA0LjE0NmMuMDIyLS4wMDMuMDQ3LS4wMDQuMDczLS4wMDQuMTk1IDAgLjM3LjA4OC40ODYuMjI2bC4wMDEuMDAxYy4xMDMuMTg4LjE2NC40MTMuMTY0LjY1MSAwIC4wMzgtLjAwMi4wNzUtLjAwNS4xMTJ2LS4wMDUgNS4xNzNjLS4wMDIuMDI0LS4wMDMuMDUyLS4wMDMuMDggMCAuMTg0LjA1MS4zNTcuMTM5LjUwNGwtLjAwMi0uMDA0Yy4wNzMuMTA4LjE5NS4xNzguMzMzLjE3OGguMDAxYy4xNzYtLjAxMi4zMzYtLjA3LjQ3MS0uMTYybC0uMDAzLjAwMmMuMjcyLS4xODcuNTA2LS40LjcwOS0uNjQxbC4wMDQtLjAwNWMuNjA3LS42ODYgMS4xNjctMS40NDQgMS42NTUtMi4yNWwuMDM5LS4wN2MuMzQ0LS41Ny43MTYtMS4yNzIgMS4wNTMtMS45OTNsLjA2Mi0uMTQ3LjQ0Ni0uODkyYy4xNTUtLjQ0Ni41NzEtLjc2IDEuMDYtLjc2LjAxOSAwIC4wMzggMCAuMDU3LjAwMWgtLjAwMyAyLjYzMXExLjA2NiAwIC44Ljk4MXoiLz48L3N2Zz4=",
+      "width": 24,
+      "height": 24
+    },
+    "abe0un2z1yms": {
+      "id": "abe0un2z1yms",
+      "name": "telegram-svgrepo-com.svg",
+      "mime": "image/svg+xml",
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9IiMwMDAwMDAiIHdpZHRoPSI4MDBweCIgaGVpZ2h0PSI4MDBweCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJtMjAuNjY1IDMuNzE3LTE3LjczIDYuODM3Yy0xLjIxLjQ4Ni0xLjIwMyAxLjE2MS0uMjIyIDEuNDYybDQuNTUyIDEuNDIgMTAuNTMyLTYuNjQ1Yy40OTgtLjMwMy45NTMtLjE0LjU3OS4xOTJsLTguNTMzIDcuNzAxaC0uMDAybC4wMDIuMDAxLS4zMTQgNC42OTJjLjQ2IDAgLjY2My0uMjExLjkyMS0uNDZsMi4yMTEtMi4xNSA0LjU5OSAzLjM5N2MuODQ4LjQ2NyAxLjQ1Ny4yMjcgMS42NjgtLjc4NWwzLjAxOS0xNC4yMjhjLjMwOS0xLjIzOS0uNDczLTEuOC0xLjI4Mi0xLjQzNHoiLz48L3N2Zz4=",
+      "width": 24,
+      "height": 24
+    },
+    "6mtztw9t2h46": {
+      "id": "6mtztw9t2h46",
+      "name": "rutube-svgrepo-com.svg",
+      "mime": "image/svg+xml",
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDBweCIgaGVpZ2h0PSI4MDBweCIgdmlld0JveD0iMCAwIDE5MiAxOTIiIHhtbDpzcGFjZT0icHJlc2VydmUiIGZpbGw9Im5vbmUiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik0xMjguNjg5IDQ3LjU3SDIwLjM5NnYxMTYuODQzaDMwLjE0MVYxMjYuNGg1Ny43NTZsMjYuMzUyIDM4LjAxM2gzMy43NWwtMjkuMDU4LTM4LjE4OGM5LjAyNS0xLjQwMSAxNS41MjItNC43MyAxOS40OTMtOS45ODUgMy45Ny01LjI1NSA1Ljk1Ni0xMy42NjQgNS45NTYtMjQuODc1di04Ljc1OWMwLTYuNjU3LS43MjEtMTEuOTEyLTEuOTg1LTE1Ljk0MS0xLjI2NC00LjAyOS0zLjQzLTcuNTMzLTYuNDk4LTEwLjY4Ni0zLjI0OS0yLjk3OC02Ljg1OC01LjA4LTExLjE5LTYuNDgxLTQuMzMyLTEuMjI2LTkuNzQ3LTEuOTI3LTE2LjQyNC0xLjkyN3ptLTQuODczIDUzLjA4SDUwLjUzN1Y3My4zMjFoNzMuMjc5YzQuMTUgMCA3LjAzOC43IDguNDgyIDEuOTI3IDEuNDQ0IDEuMjI2IDIuMzQ3IDMuNTAzIDIuMzQ3IDYuODMydjkuODFjMCAzLjUwMy0uOTAzIDUuNzgtMi4zNDcgNy4wMDZzLTQuMzMxIDEuNzUyLTguNDgyIDEuNzUyeiIgc3R5bGU9ImRpc3BsYXk6aW5saW5lO2ZpbGw6bm9uZTtzdHJva2U6IzAwMDAwMDtzdHJva2Utd2lkdGg6MTI7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2Utb3BhY2l0eToxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjYwNSAtMS45OSkiLz48cGF0aCBmaWxsPSIjRjQxMjQwIiBkPSJNMTYyLjMyNCA0NS41NjhjNS41MiAwIDkuOTk4LTQuNDc3IDkuOTk4LTEwcy00LjQ3OC0xMC05Ljk5OC0xMGMtNS41MjQgMC0xMC4wMDIgNC40NzctMTAuMDAyIDEwczQuNDc4IDEwIDEwLjAwMiAxMHoiIHN0eWxlPSJkaXNwbGF5OmlubGluZTtmaWxsOiMwMDAwMDA7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlOm5vbmU7c3Ryb2tlLXdpZHRoOjEwLjY2Njc7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2Utb3BhY2l0eToxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjYwNSAtMS45OSkiLz48L3N2Zz4=",
+      "width": 192,
+      "height": 192
+    },
+    "d2n0y64q5wdz": {
+      "id": "d2n0y64q5wdz",
+      "name": "dark-icon.svg",
+      "mime": "image/svg+xml",
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjkiIGhlaWdodD0iMTY5IiB2aWV3Qm94PSIwIDAgMTY5IDE2OSIgZmlsbD0ibm9uZSI+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzQ1XzQ4NCkiPgogICAgPHBhdGggZD0iTTg0LjAzMzcgMTY4LjAxSDg0LjcwMzZDMTE4LjA2OCAxNjguMDEgMTM3LjQzNCAxNjQuNjUxIDE1MS4xNTIgMTUxLjMzM0MxNjUuMTM5IDEzNy4yMDYgMTY4LjM2OSAxMTcuNzA5IDE2OC4zNjkgODQuNDc0OVY4My41MzUxQzE2OC4zNjkgNTAuMzExIDE2NS4xMzkgMzAuOTQ0NSAxNTEuMTUyIDE2LjY3N0MxMzcuNDQ0IDMuMzU5NCAxMTcuOTM4IDAgODQuNzEzNiAwSDg0LjA0MzdDNTAuNjc5NyAwIDMxLjMwMzEgMy4zNTk0IDE3LjU4NTYgMTYuNjc3QzMuNTk4MDggMzAuODA0NSAwLjM2ODY1MiA1MC4zMTEgMC4zNjg2NTIgODMuNTM1MVY4NC40NzQ5QzAuMzY4NjUyIDExNy42OTkgMy41OTgwOCAxMzcuMDY2IDE3LjU4NTYgMTUxLjMzM0MzMS4xNzMyIDE2NC42NTEgNTAuNjc5NyAxNjguMDEgODQuMDMzNyAxNjguMDFaIiBmaWxsPSIjMjAyMDIyIi8+CiAgICA8cGF0aCBkPSJNMTQ4LjM2OSA4Mi43MzA0QzE0OC4zNjkgODIuMDkwNiAxNDcuODQ5IDgxLjU2MDggMTQ3LjIwOSA4MS41MzA4QzEyNC4yNDYgODAuNjYxIDExMC4yNzEgNzcuNzMyIDEwMC40OTQgNjcuOTU1QzkwLjY5NjcgNTguMTU4MSA4Ny43Nzc2IDQ0LjE3MjQgODYuOTA3OSAyMS4xNTk2Qzg2Ljg4NzkgMjAuNTE5OCA4Ni4zNTggMjAgODUuNzA4MiAyMEg4My4wMjkxQzgyLjM4OTMgMjAgODEuODU5NCAyMC41MTk4IDgxLjgyOTUgMjEuMTU5NkM4MC45NTk3IDQ0LjE2MjQgNzguMDQwNiA1OC4xNTgxIDY4LjI0MzcgNjcuOTU1QzU4LjQ1NjggNzcuNzQyIDQ0LjQ5MTEgODAuNjYxIDIxLjUyODMgODEuNTMwOEMyMC44ODg1IDgxLjU1MDggMjAuMzY4NyA4Mi4wODA2IDIwLjM2ODcgODIuNzMwNFY4NS40MDk2QzIwLjM2ODcgODYuMDQ5NCAyMC44ODg1IDg2LjU3OTIgMjEuNTI4MyA4Ni42MDkyQzQ0LjQ5MTEgODcuNDc4OSA1OC40NjY3IDkwLjQwOCA2OC4yNDM3IDEwMC4xODVDNzguMDIwNiAxMDkuOTYyIDgwLjkzOTcgMTIzLjkwOCA4MS44MTk1IDE0Ni44M0M4MS44Mzk0IDE0Ny40NyA4Mi4zNjkzIDE0Ny45OSA4My4wMTkxIDE0Ny45OUg4NS43MDgyQzg2LjM0OCAxNDcuOTkgODYuODc3OSAxNDcuNDcgODYuOTA3OSAxNDYuODNDODcuNzg3NiAxMjMuOTA4IDkwLjcwNjcgMTA5Ljk2MiAxMDAuNDg0IDEwMC4xODVDMTEwLjI3MSA5MC4zOTggMTI0LjIzNiA4Ny40Nzg5IDE0Ny4xOTkgODYuNjA5MkMxNDcuODM5IDg2LjU4OTIgMTQ4LjM1OSA4Ni4wNTk0IDE0OC4zNTkgODUuNDA5NlY4Mi43MzA0SDE0OC4zNjlaIiBmaWxsPSJ3aGl0ZSIvPgogIDwvZz4KICA8ZGVmcz4KICAgIDxjbGlwUGF0aCBpZD0iY2xpcDBfNDVfNDg0Ij4KICAgICAgPHJlY3Qgd2lkdGg9IjE2OC4wNCIgaGVpZ2h0PSIxNjguMDQiIGZpbGw9IndoaXRlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjM2ODY1MikiLz4KICAgIDwvY2xpcFBhdGg+CiAgPC9kZWZzPgo8L3N2Zz4=",
+      "width": 169,
+      "height": 169
+    },
+    "db0871eq648k": {
+      "id": "db0871eq648k",
+      "name": "Max_logo.svg",
+      "mime": "image/svg+xml",
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNzIwIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzUwLjQsOS42QzE0MS44LDIwLjUsNC4xLDE4NC4xLDEyLjgsMzkwLjRjMy44LDkwLjMsNDAuMSwxNjgsNDguNywyNTMuNywyLjIsMjIuMi00LjIsNDkuNiwyMS40LDU5LjMsMzEuNSwxMS45LDc5LjgtOC4xLDEwNi4yLTI2LjQsOS02LjEsMTcuNi0xMy4yLDI0LjItMjIsMjcuMywxOC4xLDUzLjIsMzUuNiw4NS43LDQzLjQsMTQzLjEsMzQuMywyOTkuOS00NC4yLDM2OS42LTE3MC4zQzc5OS42LDI5MS4yLDYyMi41LTQuNiwzNTAuNCw5LjZoMFpNMjY5LjQsNTA0Yy0xMS4zLDguOC0yMi4yLDIwLjgtMzQuNywyNy43LTE4LjEsOS43LTIzLjctLjQtMzAuNS0xNi40LTIxLjQtNTAuOS0yNC0xMzcuNi0xMS41LTE5MC45LDE2LjgtNzIuNSw3Mi45LTEzNi4zLDE1MC0xNDMuMSw3OC02LjksMTUwLjQsMzIuNywxODMuMSwxMDQuMiw3Mi40LDE1OS4xLTExMi45LDMxNi4yLTI1Ni40LDIxOC42aDBaIi8+PC9zdmc+",
+      "width": 720,
+      "height": 720
+    },
+    "z53x6pv86hmz": {
+      "id": "z53x6pv86hmz",
+      "name": "odnoklassniki-svgrepo-com.svg",
+      "mime": "image/svg+xml",
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiBmaWxsPSIjMDAwMDAwIiB2ZXJzaW9uPSIxLjEiIHdpZHRoPSI4MDBweCIgaGVpZ2h0PSI4MDBweCIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbDpzcGFjZT0icHJlc2VydmUiPgoKPGcgaWQ9Ijc5MzVlYzk1YzQyMWNlZTZkODZlYjIyZWNkMTI4Nzg5Ij4KCjxwYXRoIHN0eWxlPSJkaXNwbGF5OiBpbmxpbmU7IiBkPSJNMjU2LjAxOCwyNTkuMTU2YzcxLjQyMywwLDEyOS4zMS01Ny44OTksMTI5LjMxLTEyOS4zMzRDMzg1LjMyNyw1OC4zODcsMzI3LjQ0LDAuNSwyNTYuMDE4LDAuNSAgIGMtNzEuNDQ4LDAtMTI5LjM1OSw1Ny44ODctMTI5LjM1OSwxMjkuMzIyQzEyNi42NTgsMjAxLjI1NywxODQuNTcsMjU5LjE1NiwyNTYuMDE4LDI1OS4xNTZ6IE0yNTYuMDE4LDY2LjE5NiAgIGMzNS4xMzEsMCw2My42MTIsMjguNDgyLDYzLjYxMiw2My42MjVjMCwzNS4xNDQtMjguNDgxLDYzLjYyNS02My42MTIsNjMuNjI1Yy0zNS4xNjgsMC02My42MzgtMjguNDgxLTYzLjYzOC02My42MjUgICBDMTkyLjM4LDk0LjY3OCwyMjAuODQ5LDY2LjE5NiwyNTYuMDE4LDY2LjE5NnogTTQwNS4wNzUsMjc0LjkzOGMtNy4yODUtMTQuNjcxLTI3LjUwOC0yNi44NzItNTQuMzk0LTUuNzAxICAgYy0zNi4zNDEsMjguNjE5LTk0LjY2NCwyOC42MTktOTQuNjY0LDI4LjYxOXMtNTguMzYxLDAtOTQuNzAyLTI4LjYxOWMtMjYuODczLTIxLjE3MS00Ny4wODMtOC45Ny01NC4zODEsNS43MDEgICBjLTEyLjc1LDI1LjU2MywxLjYzNCwzNy45MjYsMzQuMDk2LDU4Ljc2MWMyNy43MjEsMTcuODAzLDY1LjgyMSwyNC40NTIsOTAuNDExLDI2LjkzNWwtMjAuNTM1LDIwLjUzNSAgIGMtMjguOTE4LDI4LjkwNS01Ni44MjYsNTYuODM4LTc2LjIwMSw3Ni4yMTNjLTExLjU5LDExLjU3Ny0xMS41OSwzMC4zNTQsMCw0MS45MzFsMy40OCwzLjUwNmMxMS41OSwxMS41NzcsMzAuMzU0LDExLjU3Nyw0MS45NDMsMCAgIGw3Ni4yMDEtNzYuMjE0YzI4Ljk0MywyOC45MTksNTYuODUxLDU2LjgzOSw3Ni4yMjUsNzYuMjE0YzExLjU5LDExLjU3NywzMC4zNTQsMTEuNTc3LDQxLjk0MywwbDMuNDgtMy41MDYgICBjMTEuNTktMTEuNTksMTEuNTktMzAuMzU0LDAtNDEuOTQzbC03Ni4yMDEtNzYuMmwtMjAuNTg0LTIwLjU5OGMyNC42MTQtMi41NDUsNjIuMjktOS4yMiw4OS43ODYtMjYuODcyICAgQzQwMy40NDEsMzEyLjg2Myw0MTcuODAxLDMwMC41LDQwNS4wNzUsMjc0LjkzOHoiPgoKPC9wYXRoPgoKPC9nPgoKPC9zdmc+",
+      "width": 512,
+      "height": 512
+    },
+    "od95vsznhohb": {
+      "id": "od95vsznhohb",
+      "name": "dark-stella.svg",
+      "mime": "image/svg+xml",
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjkiIGhlaWdodD0iMTI5IiB2aWV3Qm94PSIwIDAgMTI5IDEyOSIgZmlsbD0ibm9uZSI+CiAgPHBhdGggZD0iTTEyOC4zODkgNjIuNzgwNEMxMjguMzg5IDYyLjE0MDYgMTI3Ljg2OSA2MS42MTA4IDEyNy4yMjkgNjEuNTgwOEMxMDQuMjY2IDYwLjcxMTEgOTAuMjkwNiA1Ny43ODIgODAuNTEzNiA0OC4wMDUxQzcwLjcxNjcgMzguMjA4MSA2Ny43OTc2IDI0LjIyMjUgNjYuOTI3OSAxLjIwOTY5QzY2LjkwNzkgMC41Njk4ODYgNjYuMzc4MSAwLjA1MDA0ODggNjUuNzI4MyAwLjA1MDA0ODhINjMuMDQ5MUM2Mi40MDkzIDAuMDUwMDQ4OCA2MS44Nzk1IDAuNTY5ODg2IDYxLjg0OTUgMS4yMDk2OUM2MC45Nzk3IDI0LjIxMjUgNTguMDYwNyAzOC4yMDgxIDQ4LjI2MzcgNDguMDA1MUMzOC40NzY4IDU3Ljc5MiAyNC41MTExIDYwLjcxMTEgMS41NDgzMSA2MS41ODA4QzAuOTA4NTA5IDYxLjYwMDggMC4zODg2NzIgNjIuMTMwNiAwLjM4ODY3MiA2Mi43ODA0VjY1LjQ1OTZDMC4zODg2NzIgNjYuMDk5NCAwLjkwODUwOSA2Ni42MjkyIDEuNTQ4MzEgNjYuNjU5MkMyNC41MTExIDY3LjUyOSAzOC40ODY4IDcwLjQ1OCA0OC4yNjM3IDgwLjIzNUM1OC4wNDA3IDkwLjAxMTkgNjAuOTU5NyAxMDMuOTU4IDYxLjgzOTUgMTI2Ljg4QzYxLjg1OTUgMTI3LjUyIDYyLjM4OTMgMTI4LjA0IDYzLjAzOTEgMTI4LjA0SDY1LjcyODNDNjYuMzY4MSAxMjguMDQgNjYuODk3OSAxMjcuNTIgNjYuOTI3OSAxMjYuODhDNjcuODA3NiAxMDMuOTU4IDcwLjcyNjcgOTAuMDExOSA4MC41MDM2IDgwLjIzNUM5MC4yOTA2IDcwLjQ0OCAxMDQuMjU2IDY3LjUyOSAxMjcuMjE5IDY2LjY1OTJDMTI3Ljg1OSA2Ni42MzkyIDEyOC4zNzkgNjYuMTA5NCAxMjguMzc5IDY1LjQ1OTZWNjIuNzgwNEgxMjguMzg5WiIgZmlsbD0iIzIwMjAyMiIvPgo8L3N2Zz4=",
+      "width": 129,
+      "height": 129
+    }
+  },
+  "settings": {
+    "idleSeconds": 120,
+    "soonMinutes": 15,
+    "pinHash": "c2f3457e70a4ad6961bfe7f6326be1c7fa2aa136a70892213d25fe472623a94c",
+    "pinSalt": "default",
+    "here": null,
+    "metersPerUnit": 0.06
+  },
+  "event": {
+    "title": "День открытых дверей",
+    "campus": "Кампус в78",
+    "date": "",
+    "start": "11:00",
+    "end": "15:00",
+    "subtitle": "Кампус в78 • 15 ноября • 11:00–15:00"
+  },
+  "categories": [
+    {
+      "id": "presentation",
+      "label": "Презентация",
+      "filter": "Презентации"
+    },
+    {
+      "id": "lecture",
+      "label": "Лекция",
+      "filter": "Лекции и МК"
+    },
+    {
+      "id": "masterclass",
+      "label": "Мастер-класс",
+      "filter": "Лекции и МК"
+    },
+    {
+      "id": "excursion",
+      "label": "Экскурсия",
+      "filter": "Экскурсии"
+    }
+  ],
+  "schedule": [],
+  "directions": {
+    "groups": [
+      {
+        "id": "g-left",
+        "title": "Левое крыло",
+        "programs": [],
+        "roomIds": [
+          "room-a5",
+          "room-a6",
+          "room-a7",
+          "room-a8"
+        ]
+      },
+      {
+        "id": "g-center",
+        "title": "Центральный сектор",
+        "programs": [],
+        "roomIds": []
+      },
+      {
+        "id": "g-right",
+        "title": "Правое крыло",
+        "programs": [],
+        "roomIds": [
+          "room-a1",
+          "room-a2",
+          "room-a3",
+          "room-a4"
+        ]
+      }
+    ],
+    "institutes": [
+      {
+        "id": "i-iit",
+        "abbr": "ИИТ",
+        "title": "Институт информационных технологий",
+        "color": "#706f6f",
+        "url": "https://vk.ru/it_sumirea"
+      },
+      {
+        "id": "i-iii",
+        "abbr": "ИИИ",
+        "title": "Институт искусственного интеллекта",
+        "color": "#047a35",
+        "url": "https://vk.ru/iii_sumirea"
+      },
+      {
+        "id": "i-ikb",
+        "abbr": "ИКБ",
+        "title": "Институт кибербезопасности и цифровых технологий",
+        "color": "#086a81",
+        "url": "https://vk.ru/ikb_sumirea"
+      },
+      {
+        "id": "i-iptip",
+        "abbr": "ИПИТ",
+        "title": "Институт передовых иженерных технологий",
+        "color": "#702073",
+        "url": "https://vk.ru/iptip_sumirea"
+      },
+      {
+        "id": "pp52k9gr7o0z",
+        "abbr": "ИРИП",
+        "title": "Институт радиоэлектроники и индустриального программирования",
+        "color": "#e9b622",
+        "url": "https://vk.ru/iri_sumirea"
+      },
+      {
+        "id": "n5ceap4x8ui7",
+        "abbr": "ИТУ",
+        "title": "Институт технологий управления",
+        "color": "#b4462a",
+        "url": "https://vk.ru/itu_sumirea"
+      },
+      {
+        "id": "531ve5pp99d0",
+        "abbr": "ИТХТ",
+        "title": "Институт тонких химических технологий имени М.В. Ломоносова",
+        "color": "#b26497",
+        "url": "https://vk.ru/itht_sumirea"
+      },
+      {
+        "id": "5ybge26l9wfo",
+        "abbr": "КПК",
+        "title": "Колледж программирования и кибербезопасности",
+        "color": "#eb7225",
+        "url": "https://vk.ru/college_sumirea"
+      }
+    ]
+  },
+  "career": {
+    "professions": [],
+    "partners": []
+  },
+  "quick": [
+    {
+      "id": "q-entrance",
+      "label": "Вход",
+      "icon": "door",
+      "match": "главный вход"
+    },
+    {
+      "id": "q-wc",
+      "label": "Туалет",
+      "icon": "wcPair",
+      "match": "wc"
+    },
+    {
+      "id": "q-food",
+      "label": "Буфет",
+      "icon": "canteen",
+      "match": "canteen"
+    }
+  ],
+  "links": [
+    {
+      "id": "6qmtqnlg6bte",
+      "label": "Одноклассники",
+      "icon": "asset:z53x6pv86hmz",
+      "url": "https://ok.ru/rtumirea"
+    },
+    {
+      "id": "l-vk",
+      "label": "ВКонтакте",
+      "icon": "asset:r0m2cq9g1r7a",
+      "url": "https://vk.com/priem_mirea"
+    },
+    {
+      "id": "l-video",
+      "label": "Рутуб",
+      "icon": "asset:6mtztw9t2h46",
+      "url": "https://rutube.ru/u/priemmirea"
+    },
+    {
+      "id": "l-tg",
+      "label": "Телеграм",
+      "icon": "asset:abe0un2z1yms",
+      "url": "https://t.me/priem_mirea"
+    },
+    {
+      "id": "w69bwy285pvt",
+      "label": "Дзен",
+      "icon": "asset:od95vsznhohb",
+      "url": "https://dzen.yandex.ru/rtumirea"
+    },
+    {
+      "id": "l-site",
+      "label": "Сайт",
+      "icon": "globe",
+      "url": "https://priem.mirea.ru"
+    },
+    {
+      "id": "q5ls2b0z609v",
+      "label": "Макс",
+      "icon": "asset:db0871eq648k",
+      "url": "https://max.ru/id7729040491_gos2"
+    }
+  ],
+  "registration": {
+    "title": "Регистрация",
+    "text": "Для прохождения регистрации на Дне открытых дверей необходимо подготовить QR-код для посещения мероприятия.",
+    "listTitle": "Его можно найти:",
+    "items": [
+      "В личном кабинете абитуриента: priem.mirea.ru/lk",
+      "В письме с подтверждением регистрации"
+    ],
+    "qrTitle": "Личный кабинет",
+    "qrUrl": "https://priem.mirea.ru/lk",
+    "panelTitle": "Приём документов на поступление",
+    "address": "Москва, проспект Вернадского, 86, стр. 2",
+    "siteUrl": "https://priem.mirea.ru",
+    "phone": "+7 499 322-20-30",
+    "email": "pk@mirea.ru",
+    "links": [
+      {
+        "title": "Гид по специальностям",
+        "url": "https://priem.mirea.ru/guide"
+      },
+      {
+        "title": "Календарь мероприятий",
+        "url": "https://priem.mirea.ru/events"
+      },
+      {
+        "title": "Подготовка к поступлению",
+        "url": "https://dovuz.mirea.ru"
+      }
+    ]
+  }
+}

@@ -34,5 +34,5 @@ export async function chooseAndImport(browserInput?: HTMLInputElement | null) {
 }
 
 export function newEvent() {
-  askConfirm({ title: 'Начать заново?', text: 'Будут восстановлены демонстрационные данные. Действие можно отменить кнопкой «Отменить».', ok: 'Начать заново', run: () => { store.commit(() => createProject()); store.set({ selection: [] }); } });
+  askConfirm({ title: 'Начать заново?', text: 'Текущие данные будут заменены новым проектом по шаблону. Действие можно отменить кнопкой «Отменить».', ok: 'Начать заново', run: () => { store.commit(() => createProject()); store.set({ selection: [] }); } });
 }
