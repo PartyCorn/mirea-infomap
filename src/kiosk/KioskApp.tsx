@@ -8,7 +8,6 @@ import { FloorSwitch, PointCard, QuickChips, RouteBar, RouteCard } from './MapOv
 import { Panel } from './Panel';
 import { Picker, QrModal } from './Modals';
 import { PinPad } from './PinPad';
-import { PointerTrail } from './PointerTrail';
 import { enterEditor } from './secret';
 import { fmtMin, useClock } from '../core/time';
 
@@ -32,7 +31,7 @@ function useIdleReset() {
   useEffect(() => {
     if (!idle || idle < 5) return;
     let t = 0;
-    const arm = () => { window.clearTimeout(t); t = window.setTimeout(() => store.resetKiosk(), idle * 1000); };
+    const arm = () => { window.clearTimeout(t); t = window.setTimeout(() => { store.resetKiosk(); store.toast('Возвращено в исходное состояние из-за неактивности'); }, idle * 1000); };
     const evs = ['pointerdown', 'pointermove', 'keydown', 'wheel'] as const;
     evs.forEach((e) => window.addEventListener(e, arm, { passive: true }));
     arm();
@@ -51,6 +50,8 @@ export function KioskApp() {
     return () => { root.style.fontSize = ''; };
   }, []);
   const [simOpen, setSimOpen] = useState(false);
+  const resetTick = useStore((s) => s.resetTick);
+  useEffect(() => { setSimOpen(false); }, [resetTick]);
   const clock = useClock();
   const m = ui.modal;
 
@@ -92,7 +93,6 @@ export function KioskApp() {
     <div className={'kiosk' + (ui.panelOpen ? '' : ' wide')}>
       <section className="k-stage">
         <MapCanvas />
-        <PointerTrail />
         <Header />
         <TopPills />
         <QuickChips />

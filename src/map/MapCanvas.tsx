@@ -20,6 +20,36 @@ export const viewApi = {
 };
 
 interface View { k: number; tx: number; ty: number }
+
+/* растровые копии основы подложек: по пикселью картинки проверяем, попал ли указатель в видимую заливку */
+const alphaCache = new Map<string, HTMLCanvasElement | 'loading'>();
+function alphaCanvas(href: string, aspect: number): HTMLCanvasElement | null {
+  const hit = alphaCache.get(href);
+  if (hit && hit !== 'loading') return hit;
+  if (!hit) {
+    alphaCache.set(href, 'loading');
+    const img = new Image();
+    img.onload = () => {
+      const w = 700, h = Math.max(1, Math.round(w / Math.max(0.01, aspect)));
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      try { cv.getContext('2d')?.drawImage(img, 0, 0, w, h); } catch { return; }
+      alphaCache.set(href, cv);
+    };
+    img.onerror = () => alphaCache.delete(href);
+    img.src = href;
+  }
+  return null;
+}
+function paintedAt(href: string, u: number, v: number, aspect: number): boolean {
+  const cv = alphaCanvas(href, aspect);
+  if (!cv) return true; // картинка ещё не декодирована — жест не блокируем
+  const x = Math.floor(u * cv.width), y = Math.floor(v * cv.height);
+  if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) return false;
+  try {
+    return cv.getContext('2d')!.getImageData(x, y, 1, 1).data[3] >= 32;
+  } catch { return true; }
+}
 interface Pt { x: number; y: number }
 interface Ptr extends Pt { down: string | null; downKind: 'handle' | 'item' | 'flabel' | 'floor' | null; mod: boolean; flMode?: 'move' | 'rot' }
 
@@ -250,6 +280,20 @@ export function MapCanvas() {
   const patchFloorLive = (id: string, patch: Partial<FloorState>) =>
     store.updateGesture((p) => (p.floors[id] ? { ...p, floors: { ...p.floors, [id]: { ...p.floors[id], ...patch } } } : p));
 
+  /** этаж хватается только за видимую основу: указатель должен попадать в непрозрачный пиксель подложки */
+  const floorPainted = (id: string, e: { clientX: number; clientY: number }): boolean => {
+    const f = floors.find((q) => q.id === id);
+    if (!f) return true;
+    const vb = f.parsed.viewBox;
+    const w = toW(local(e));
+    const u = (w.x - f.ox - vb.x) / vb.w, v = (w.y - f.oy - vb.y) / vb.h;
+    if (u < 0 || v < 0 || u > 1 || v > 1) return false;
+    const imgs = f.parsed.groups.filter((g) => (g.role === 'base' || g.role === 'block') && !f.fs.hiddenGroups.includes(g.id));
+    if (!imgs.length) return true;
+    const aspect = vb.w / vb.h;
+    return imgs.some((g) => paintedAt(g.imageUrl, u, v, aspect));
+  };
+
   const startSingle = (id: number) => {
     const p = ptrs.current.get(id)!;
     const st = store.state;
@@ -318,7 +362,8 @@ export function MapCanvas() {
       ? (el.hasAttribute('data-flrot') ? { id: el.getAttribute('data-flrot'), mode: 'rot' as const } : el.hasAttribute('data-flabel') ? { id: el.getAttribute('data-flabel'), mode: 'move' as const } : null)
       : null;
     const fm = !handle && !item && !fl ? el?.getAttribute('data-floormove') ?? null : null;
-    ptrs.current.set(e.pointerId, { ...local(e), down: handle ?? item ?? fl?.id ?? fm ?? null, downKind: handle ? 'handle' : item ? 'item' : fl ? 'flabel' : fm ? 'floor' : null, flMode: fl?.mode, mod: e.ctrlKey || e.metaKey || e.shiftKey });
+    const fmHit = fm && !floorPainted(fm, e) ? null : fm;
+    ptrs.current.set(e.pointerId, { ...local(e), down: handle ?? item ?? fl?.id ?? fmHit ?? null, downKind: handle ? 'handle' : item ? 'item' : fl ? 'flabel' : fmHit ? 'floor' : null, flMode: fl?.mode, mod: e.ctrlKey || e.metaKey || e.shiftKey });
     if (ptrs.current.size === 1) startSingle(e.pointerId);
     else if (ptrs.current.size === 2) {
       hadPinch.current = true;
@@ -449,7 +494,14 @@ export function MapCanvas() {
       if (st.nav.pick) {
         const at = floorAt(w.x, w.y);
         const pt = tapped && isPoint(tapped) ? pointFromItem(tapped) : hitPlace(w.x, w.y) ?? (at ? { floorId: at.floorId, x: at.x, y: at.y, title: 'Точка на карте' } : null);
-        if (pt) store.set({ nav: { ...st.nav, [st.nav.pick]: pt, pick: null, open: true } });
+        if (pt) {
+          if (st.nav.pick === 'here') {
+            const title = pt.title === 'Точка на карте' ? 'Вы здесь' : pt.title;
+            store.commit((p) => ({ ...p, settings: { ...p.settings, here: { floorId: pt.floorId, x: pt.x, y: pt.y, title } } }));
+            store.set({ nav: { ...st.nav, pick: null } });
+            store.toast('Точка «Вы здесь» установлена');
+          } else store.set({ nav: { ...st.nav, [st.nav.pick]: pt, pick: null, open: true } });
+        }
       } else if (g.tapItem) {
         const sel = st.multi && st.selection.includes(g.tapItem) ? st.selection.filter((s) => s !== g.tapItem) : st.multi ? [...st.selection, g.tapItem] : [g.tapItem];
         store.set({ selection: sel, placeSel: null });
@@ -494,6 +546,13 @@ export function MapCanvas() {
 
   /* ---------- отрисовка ---------- */
   const ed = mode === 'edit';
+  // готовим растровые копии основы заранее: по ним проверяется захват этажа за видимую заливку
+  useEffect(() => {
+    if (!(ed && all)) return;
+    for (const f of floors) for (const g of f.parsed.groups) {
+      if ((g.role === 'base' || g.role === 'block') && !f.fs.hiddenGroups.includes(g.id)) alphaCanvas(g.imageUrl, f.parsed.viewBox.w / f.parsed.viewBox.h);
+    }
+  }, [ed, all, floors]);
   const handleR = (window.matchMedia?.('(pointer: coarse)').matches ? 15 : 10) / zoom;
   const sel = selection.map((id) => items.find((i) => i.id === id)).filter(Boolean) as Item[];
   const single = mode === 'edit' && sel.length === 1 && !sel[0].locked ? sel[0] : null;
@@ -613,12 +672,12 @@ export function MapCanvas() {
                 </g>
               );
             })}
-            {mode === 'view' && here && (all || here.floorId === floorId) && (() => { const q = routePt(here.floorId, here.x, here.y); const r = 11 / zoom; return (
+            {here && (!ed || pick === 'here') && (all || here.floorId === floorId) && (() => { const q = routePt(here.floorId, here.x, here.y); const r = 8 / zoom; return (
               <g transform={`translate(${q.x} ${q.y})`}>
-                <circle className="here-pulse" r={r * 2.1} fill="rgba(11,63,143,.22)" />
-                <circle r={r} fill="#0B3F8F" stroke="#fff" strokeWidth={3 / zoom} />
-                <g transform={`translate(0 ${-r * 3})`}>
-                  <rect x={-r * 3.4} y={-r * 1.15} width={r * 6.8} height={r * 2.3} rx={r * 1.15} fill="#12233d" />
+                <circle className="here-pulse" r={r * 2} fill="rgba(11,63,143,.22)" />
+                <circle r={r} fill="#0B3F8F" stroke="#fff" strokeWidth={2.5 / zoom} />
+                <g transform={`translate(0 ${-r * 2.7})`}>
+                  <rect x={-r * 3.9} y={-r * 1.1} width={r * 7.8} height={r * 2.2} rx={r} fill="#12233d" />
                   <text y={r * 0.42} fontSize={r * 1.2} textAnchor="middle" fill="#fff" fontWeight={700} fontFamily="Inter, Arial, sans-serif">ВЫ ЗДЕСЬ</text>
                 </g>
               </g>); })()}

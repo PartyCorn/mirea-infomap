@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { KioskApp } from '../kiosk/KioskApp';
+import { PointerTrail } from '../kiosk/PointerTrail';
 import { EditorApp } from '../editor/EditorApp';
 import { store, useStore } from '../core/store';
 import { flushSave, hasPendingSave, loadInitialProject, scheduleSave } from '../core/persist';
@@ -69,6 +70,7 @@ export function App() {
   return (
     <>
       {mode === 'view' ? <KioskApp /> : <EditorApp />}
+      {kiosk && <PointerTrail />}
       {saveFailed ? <div className="toast" role="alert">Не удалось сохранить изменения. <button className="btn" onClick={() => void flushSave()}>Повторить</button></div>
         : recoveryNotice && mode === 'edit' ? <div className="recovery-notice" role="status">{recoveryNotice}</div> : null}
       {!saveFailed && toast && <div className="toast" role="status">{toast}</div>}

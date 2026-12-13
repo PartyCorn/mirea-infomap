@@ -51,9 +51,12 @@ export function SettingsEditor() {
           <Num label="«Скоро» за (мин)" value={s.soonMinutes} min={1} max={180} onCommit={(v) => up({ soonMinutes: Math.round(v) })} />
           <Num label="Метров в единице чертежа" value={s.metersPerUnit} min={0.005} max={1} step={0.005} onCommit={(v) => up({ metersPerUnit: v })} />
         </div>
-        <Pick label="Где стоит этот экран («Вы здесь»)" wide value={hereKey ? (hereKey.itemId ?? hereKey.placeId ?? '') : ''}
-          onChange={(v) => { const pt = pts.find((q) => (q.itemId ?? q.placeId) === v); if (pt) up({ here: { floorId: pt.floorId, x: pt.x, y: pt.y, title: pt.title } }); }}
-          options={[['', s.here ? `${s.here.title} (текущая)` : '— не задано —'], ...pts.map((q) => [q.itemId ?? q.placeId ?? '', `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
+        <div className="f-row">
+          <Pick label="Где стоит этот экран" wide value={hereKey ? (hereKey.itemId ?? hereKey.placeId ?? '') : ''}
+            onChange={(v) => { const pt = pts.find((q) => (q.itemId ?? q.placeId) === v); if (pt) up({ here: { floorId: pt.floorId, x: pt.x, y: pt.y, title: pt.title } }); }}
+            options={[['', s.here ? `${s.here.title} (текущая)` : '— не задано —'], ...pts.map((q) => [q.itemId ?? q.placeId ?? '', `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
+          <button className="btn" onClick={() => store.set({ section: 'map', nav: { ...store.state.nav, pick: 'here' } })}><Icon name="locate" size={18} />Указать на карте</button>
+        </div>
         <p className="muted">Запуск киоска: <code>mirea-infomap --kiosk</code>. Секретный вход в редактор: 3 касания логотипа, затем 3 касания часов, затем PIN-код.</p>
       </Card>
 

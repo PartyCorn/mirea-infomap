@@ -22,6 +22,9 @@ function placeLabel(p: Project, id: string) {
   return it ? it.name : loc.title;
 }
 
+/** «Аудитория 301» → «301»: тип места вырезается только из начала названия */
+const shortPlace = (s: string) => s.replace(/^\s*(аудитория|стенд\s+компани\p{L}*|стенд|компани\p{L}*)\s+/iu, '').trim() || s;
+
 function exportCsv() {
   const p = store.state.project;
   const rows = [HEAD, ...p.schedule.map((e) => [e.start, e.end, p.categories.find((c) => c.id === e.category)?.label ?? e.category, placeLabel(p, e.locationId), e.title, e.speaker ?? '', e.description ?? '', e.status === 'moved' ? 'перенос' : e.status === 'cancelled' ? 'отмена' : '', e.movedFrom ?? ''])];
@@ -62,7 +65,8 @@ export function ScheduleEditor() {
   const sel = useStore((s) => s.scheduleSel);
   const csv = useRef<HTMLInputElement>(null);
   const views = useMemo(() => buildEvents(project, readClock()), [project]);
-  const cur = project.schedule.find((e) => e.id === sel) ?? project.schedule[0] ?? null;
+  const curId = views.some((v) => v.ev.id === sel) ? sel : views[0]?.ev.id ?? null;
+  const cur = project.schedule.find((e) => e.id === curId) ?? null;
   const points = useMemo(() => listPoints(project), [project]);
   const placeOptions: Array<[string, string]> = [['', '— не выбрано —'], ...points.map((pt) => [pt.itemId ?? pt.placeId ?? '', `${pt.title} · ${floorTitle(pt.floorId)}`] as [string, string])];
   const allPrograms = useMemo(() => Array.from(new Set(project.directions.groups.flatMap((g) => g.programs))).sort((a, b) => a.localeCompare(b, 'ru')), [project.directions.groups]);
@@ -93,14 +97,14 @@ export function ScheduleEditor() {
         </div>
         <ul className="list layers">
           {views.map(({ ev, loc }) => (
-            <li key={ev.id} className={ev.id === sel ? 'sel' : ''}>
+            <li key={ev.id} className={ev.id === curId ? 'sel' : ''}>
               <button className="name" onClick={() => store.set({ scheduleSel: ev.id })}>
                 <b className="mono">{ev.start}</b>
                 <span className="t">{ev.title || '(без названия)'}</span>
-                {ev.status !== 'normal' && <span className="chip">{ev.status === 'moved' ? 'перенос' : 'отмена'}</span>}
+                {ev.status !== 'normal' && <span className={'chip' + (ev.status === 'moved' ? ' moved' : '')}>{ev.status === 'moved' ? 'перенос' : 'отмена'}</span>}
                 {loc
-                  ? <span className="where"><Icon name="pin" size={12} /><span>{ev.locationText || placeLabel(project, ev.locationId)}</span></span>
-                  : <span className="miss">место не указано</span>}
+                  ? <span className="where"><Icon name="pin" size={12} /><span>{shortPlace(ev.locationText || placeLabel(project, ev.locationId))}</span></span>
+                  : <span className="miss">без места</span>}
               </button>
             </li>
           ))}

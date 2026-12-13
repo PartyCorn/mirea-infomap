@@ -35,7 +35,7 @@ export interface NavState {
   from: NavPoint | null;
   to: NavPoint | null;
   /** выбор точки касанием по карте */
-  pick: 'from' | 'to' | null;
+  pick: 'from' | 'to' | 'here' | null;
   /** открытый список выбора точки */
   picker: 'from' | 'to' | null;
   route: Route | null;
@@ -123,7 +123,7 @@ class Store {
     const here = this.state.project.settings.here;
     const floors = this.state.project.floors;
     this.set({
-      ui: { ...defaultUi(), panelOpen: this.state.ui.panelOpen },
+      ui: defaultUi(),
       nav: { open: false, from: null, to: null, pick: null, picker: null, route: null, error: null },
       selection: [], placeSel: null,
       floorId: here && floors[here.floorId] ? here.floorId : this.state.floorId,

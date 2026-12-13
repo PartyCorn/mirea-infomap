@@ -28,6 +28,7 @@ export function EditorApp() {
   const multi = useStore((s) => s.multi);
   const hasSel = useStore((s) => s.selection.length > 0);
   const showWalkable = useStore((s) => s.showWalkable);
+  const pickHere = useStore((s) => s.nav.pick === 'here');
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -101,7 +102,12 @@ export function EditorApp() {
           <LeftPanel />
           <section className="stage">
             <MapCanvas />
-            {showWalkable && (
+            {pickHere ? (
+              <div className="zones-hint">
+                <span>Выберите место, где стоит этот экран</span>
+                <button onClick={() => store.set({ nav: { ...store.state.nav, pick: null } })}>Отмена</button>
+              </div>
+            ) : showWalkable && (
               <div className="zones-hint">
                 <span>Отображаются зоны навигации</span>
                 <button onClick={() => store.set({ showWalkable: false })}>Отключить</button>

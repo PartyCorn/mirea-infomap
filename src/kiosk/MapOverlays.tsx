@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { store, useStore } from '../core/store';
 import { partnerView } from '../core/career';
@@ -14,7 +14,9 @@ const WC_SUBS: Array<[string, string]> = [['wcMan', 'Мужской'], ['wcWoman
 export function QuickChips() {
   const quick = useStore((s) => s.project.quick);
   const route = useStore((s) => s.nav.route);
+  const resetTick = useStore((s) => s.resetTick);
   const [wcOpen, setWcOpen] = useState(false);
+  useEffect(() => { setWcOpen(false); }, [resetTick]);
   return (
     <div className="k-quick" role="toolbar" aria-label="Быстрый поиск">
       {quick.map((q) => {

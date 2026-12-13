@@ -269,6 +269,9 @@ button:disabled.mini { opacity: .3; }
 .ecard h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; } .ecard h4 { margin: 14px 0 6px; }
 .f { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; color: var(--muted); }
 .f.wide { grid-column: 1 / -1; width: 100%; margin: 6px 0; }
+.f-row { display: flex; gap: 8px; align-items: flex-end; margin: 6px 0; }
+.f-row > .f { flex: 1; margin: 0; }
+.f-row > .btn { flex: 0 0 auto; min-height: 40px; white-space: nowrap; }
 .f input, .f select, .f textarea { font: inherit; font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-height: 40px; background: #fff; width: 100%; transition: border-color .12s, box-shadow .12s; }
 .f input:hover, .f select:hover, .f textarea:hover { border-color: #c7d3e6; }
 .f input:focus, .f select:focus, .f textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(53, 92, 168, .14); outline: none; }
@@ -294,7 +297,7 @@ button:disabled.mini { opacity: .3; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 6px 0; }
 .warnline { display: flex; gap: 8px; align-items: center; color: #8a5a0b; background: #fff4e5; padding: 8px 12px; border-radius: 10px; }
 .mono { font-family: ui-monospace, Consolas, monospace; }
-.chip { font-size: 11px; background: var(--brand-l); color: var(--brand-d); border-radius: 6px; padding: 2px 7px; white-space: nowrap; } .chip.bad { background: #fde3e3; color: #a12d2d; }
+.chip { font-size: 11px; background: var(--brand-l); color: var(--brand-d); border-radius: 6px; padding: 2px 7px; white-space: nowrap; } .chip.bad { background: #fde3e3; color: #a12d2d; } .chip.moved { background: #fde9a9; color: #7a5200; }
 .sched { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; gap: 14px; flex: 1; min-height: 0; padding: 14px 16px; }
 .sched-list { overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); } .sched-form { overflow: auto; }
 .sched-tools { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
