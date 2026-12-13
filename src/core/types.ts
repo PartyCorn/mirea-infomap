@@ -117,7 +117,8 @@ export interface HerePoint { floorId: string; x: number; y: number; title: strin
 
 export interface EventInfo {
   title: string;
-  subtitle: string;
+  /** кампус в шапке: из него, даты и времени собирается подзаголовок */
+  campus: string;
   /** YYYY-MM-DD */
   date: string;
   start: string;

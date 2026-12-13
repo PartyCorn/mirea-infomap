@@ -10,7 +10,7 @@ export const defaultSettings = (): Settings => {
   return { idleSeconds: 120, soonMinutes: 30, pinHash: hashPin(DEFAULT_PIN, salt), pinSalt: salt, here: { floorId: 'floor-1', x: 1266, y: 945, title: 'Главный вход' }, metersPerUnit: 0.06 };
 };
 
-export const defaultEvent = (): EventInfo => ({ title: 'День открытых дверей ИТ', subtitle: 'Кампус А • 15 ноября • 11:00–15:00', date: '', start: '11:00', end: '15:00' });
+export const defaultEvent = (): EventInfo => ({ title: 'День открытых дверей ИТ', campus: 'Кампус А', date: '', start: '11:00', end: '15:00' });
 
 export const defaultCategories = (): Category[] => [
   { id: 'presentation', label: 'Презентация', filter: 'Презентации' },

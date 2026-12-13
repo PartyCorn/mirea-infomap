@@ -1,5 +1,6 @@
 import { Icon } from '../ui/Icon';
 import { fmtMin, useClock } from '../core/time';
+import type { EventInfo } from '../core/types';
 import { store, useStore } from '../core/store';
 import { useEvents } from '../core/schedule';
 import { pointTitle } from '../map/nav';
@@ -14,14 +15,24 @@ export function Logo({ size = 44 }: { size?: number }) {
   return <img src={src} width={size} height={size} alt="" draggable={false} style={{ objectFit: 'contain', borderRadius: size * 0.22 }} />;
 }
 
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+/** подзаголовок шапки: «Кампус в78 • 15 ноября • 11:00–15:00» — пустые части пропускаются */
+function subtitleOf(e: EventInfo): string {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.date);
+  const time = e.start && e.end ? `${e.start}–${e.end}` : e.start || e.end;
+  return [e.campus?.trim(), d ? `${+d[3]} ${MONTHS[+d[2] - 1] ?? ''}`.trim() : '', time].filter(Boolean).join(' • ');
+}
+
 export function Header() {
   const ev = useStore((s) => s.project.event);
+  const sub = subtitleOf(ev);
   return (
     <header className="k-header">
       <button className="k-logo" aria-label="Логотип" onClick={() => secretTap('logo')}><Logo /></button>
       <div className="k-title">
         <h1>{ev.title}</h1>
-        <p>{ev.subtitle}</p>
+        {sub && <p>{sub}</p>}
       </div>
     </header>
   );

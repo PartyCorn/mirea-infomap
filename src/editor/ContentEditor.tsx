@@ -36,7 +36,7 @@ function EventTab() {
       <Card title="Шапка">
         <div className="row2">
           <Text label="Название" value={e.title} onCommit={(v) => up({ title: v })} />
-          <Text label="Подзаголовок (кампус, дата, время)" value={e.subtitle} onCommit={(v) => up({ subtitle: v })} />
+          <Text label="Кампус" value={e.campus} onCommit={(v) => up({ campus: v })} />
         </div>
         <div className="fields3">
           <label className="f"><span>Дата</span><input type="date" value={e.date} onChange={(ev) => up({ date: ev.target.value })} /></label>
@@ -90,12 +90,12 @@ function LinksEd() {
   const set = (id: string, patch: Partial<SocialLink>) => edit((pr) => ({ ...pr, links: pr.links.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
   return (
     <Card title="Ссылки внизу (показываются QR-кодом)" actions={<Add label="Ссылка" onClick={() => edit((pr) => ({ ...pr, links: [...pr.links, { id: uid(), label: 'Ссылка', icon: 'globe', url: 'https://' }] }))} />}>
-      {links.map((l) => (
+      {links.map((l, i) => (
         <div className="row4" key={l.id}>
           <Text label="Название" value={l.label} onCommit={(v) => set(l.id, { label: v })} />
           <IconPick label="Значок" value={l.icon} reset="globe" onChange={(v) => set(l.id, { icon: v })} />
           <Text label="Адрес" value={l.url} onCommit={(v) => set(l.id, { url: v })} />
-          <Del onClick={() => edit((pr) => ({ ...pr, links: pr.links.filter((x) => x.id !== l.id) }))} />
+          <div className="btn-row"><button className="mini" aria-label="Выше" onClick={() => edit((pr) => ({ ...pr, links: move(pr.links, i, -1) }))}><Icon name="up" size={18} /></button><Del onClick={() => edit((pr) => ({ ...pr, links: pr.links.filter((x) => x.id !== l.id) }))} /></div>
         </div>
       ))}
     </Card>

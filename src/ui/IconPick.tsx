@@ -21,7 +21,7 @@ export function IconPick({ label, value, onChange, wide, reset }: { label?: stri
       <div className={'f' + (wide ? ' wide' : '')}>
         {label && <span>{label}</span>}
         <button type="button" className="iconpick-btn" onClick={() => setOpen(true)}>
-          <i className="iconpick-cur">{src ? <img src={src} alt="" draggable={false} /> : <Icon name={value} size={18} />}</i>
+          <i className="iconpick-cur"><Icon name={value} size={18} /></i>
           <b>{src ? 'своя картинка' : value}</b>
           <Icon name="down" size={16} />
         </button>

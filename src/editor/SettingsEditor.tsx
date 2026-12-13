@@ -56,6 +56,7 @@ export function SettingsEditor() {
             onChange={(v) => { const pt = pts.find((q) => (q.itemId ?? q.placeId) === v); if (pt) up({ here: { floorId: pt.floorId, x: pt.x, y: pt.y, title: pt.title } }); }}
             options={[['', s.here ? `${s.here.title} (текущая)` : '— не задано —'], ...pts.map((q) => [q.itemId ?? q.placeId ?? '', `${q.title} · ${floorTitle(q.floorId)}`] as [string, string])]} />
           <button className="btn" onClick={() => store.set({ section: 'map', nav: { ...store.state.nav, pick: 'here' } })}><Icon name="locate" size={18} />Указать на карте</button>
+          <button className="btn" disabled={!s.here} onClick={() => up({ here: null })}><Icon name="close" size={18} />Убрать</button>
         </div>
         <p className="muted">Запуск киоска: <code>mirea-infomap --kiosk</code>. Секретный вход в редактор: 3 касания логотипа, затем 3 касания часов, затем PIN-код.</p>
       </Card>

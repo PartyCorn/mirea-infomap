@@ -67,7 +67,11 @@ export const ICON_NAMES: string[] = Object.keys(icons)
 export function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: CSSProperties }) {
   const box: CSSProperties = { width: `${size / 16}rem`, height: `${size / 16}rem`, flex: 'none', ...style };
   const src = assetIcon(name);
-  if (src) return <img src={src} alt="" draggable={false} style={{ ...box, objectFit: 'contain' }} />;
+  if (src) {
+    // свой значок рисуется как маска в currentColor — получается монознак в стиле lucide
+    const m = `url("${src}")`;
+    return <span aria-hidden="true" style={{ ...box, display: 'inline-block', backgroundColor: 'currentColor', WebkitMaskImage: m, maskImage: m, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} />;
+  }
   const def = iconDef(name);
   if (def.paths) {
     return (

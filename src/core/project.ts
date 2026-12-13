@@ -57,10 +57,14 @@ export function normalizeProject(p: Project): Project {
   const settings = { ...d.settings, ...p.settings };
   if (settings.here && !floors[settings.here.floorId]) settings.here = null;
   const scheduleIn = p.schedule ?? (legacy ? [] : d.schedule);
+  const evIn = p.event ?? d.event;
+  // старый подзаголовок «Кампус А • 15 ноября • …» переносим в поле кампуса
+  const legacySub = (evIn as { subtitle?: string }).subtitle;
+  const campus = typeof evIn.campus === 'string' ? evIn.campus : legacySub ? legacySub.split('•')[0].trim() : d.event.campus;
   return {
     ...p, schema: SCHEMA, rev: DATA_REV, floorOrder: order, floors, items,
     settings,
-    event: p.event ?? d.event,
+    event: { ...d.event, ...evIn, campus },
     categories: p.categories ?? d.categories,
     schedule: scheduleIn.map((e) => (e.partnerId && !alive.has(e.partnerId) ? { ...e, partnerId: undefined } : e)),
     directions: p.directions ?? (legacy ? { groups: [], institutes: [] } : d.directions),
