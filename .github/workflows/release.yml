@@ -56,13 +56,33 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-${{ matrix.os }}
-          path: src-tauri/target/release/bundle/**
+          path: |
+            src-tauri/target/release/bundle/**/*.deb
+            src-tauri/target/release/bundle/**/*.exe
+            src-tauri/target/release/bundle/**/*.msi
           if-no-files-found: error
 
   publish:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Сообщения коммитов релиза
+        run: |
+          tag="$GITHUB_REF_NAME"
+          prev="$(git tag --list 'v*' --sort=-v:refname | grep -vxF "$tag" | head -1)"
+          {
+            echo "## Коммиты релиза"
+            if [ -n "$prev" ]; then
+              echo "_с \`$prev\` по \`$tag\`_"
+              echo
+              git log --no-merges --format='- %s (%h)' "$prev..$tag"
+            else
+              echo "_первый релиз_"
+            fi
+          } > release-body.md
       - uses: actions/download-artifact@v4
         with:
           path: bundles
@@ -70,4 +90,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: bundles/**/*
+          body_path: release-body.md
           generate_release_notes: true

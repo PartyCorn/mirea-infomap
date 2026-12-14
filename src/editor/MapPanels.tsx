@@ -103,7 +103,7 @@ export function addMarker(variant: MarkerVariant) {
   const vb = floorScale();
   const d = MARKER_D(vb.w);
   const count = store.state.project.items.filter((i) => i.type === 'marker' && i.marker?.variant === variant).length + 1;
-  const label = variant === 'room' ? 'A' + count : variant === 'badge' ? 'А' : variant === 'pill' ? 'Стенд' : '';
+  const label = variant === 'room' ? 'А' + count : variant === 'badge' ? 'А' : variant === 'pill' ? 'Стенд' : '';
   const pill = variant === 'pill';
   addItem({ ...newBase(), type: 'marker', name: variant === 'room' ? 'Аудитория ' + label : variant === 'badge' ? 'Корпус' : pill ? 'Плашка' : 'Точка', w: pill ? d * 3 : variant === 'dot' ? d * 0.6 : d, h: pill ? d * 0.9 : variant === 'dot' ? d * 0.6 : d, marker: { variant, label, color: '#0B3F8F', shape: pill ? 'square' : undefined } });
 }
@@ -212,7 +212,7 @@ function AddTab() {
       <h3>Базовые метки</h3>
       <div className="grid2">
         {PRESETS.filter((p) => p.group === 'base').map((p) => <PresetTile key={p.key} p={p} />)}
-        <button className="btn tile" onClick={() => addMarker('room')}><span className="swatch room">A1</span><span className="tile-title">Аудитория</span></button>
+        <button className="btn tile" onClick={() => addMarker('room')}><span className="swatch room">А1</span><span className="tile-title">Аудитория</span></button>
         <button className="btn tile" onClick={() => addMarker('pill')}><span className="swatch pill">Стенд</span><span className="tile-title">Плашка</span></button>
         <button className="btn tile" onClick={() => addMarker('badge')}><span className="swatch badge">А</span><span className="tile-title">Корпус</span></button>
         <button className="btn tile" onClick={() => addMarker('dot')}><span className="swatch dot" /><span className="tile-title">Точка</span></button>
@@ -287,12 +287,14 @@ function NavTab() {
   const showWalkable = useStore((s) => s.showWalkable);
   const conns = items.filter((i) => i.nav && !project.floors[i.floorId]?.hidden);
   const unlinked = conns.filter((i) => !i.nav!.links.length).length;
+  const closed = conns.filter((i) => i.nav!.closed).length;
   const byFloor = floorOrder(project).map((id) => ({ f: { id, title: floorTitle(id) }, list: conns.filter((c) => c.floorId === id) })).filter((g) => g.list.length).reverse();
   return (
     <>
       <h3>Переходы между этажами</h3>
       <button className="btn primary block" onClick={() => addPreset(PRESETS.find((p) => p.key === 'stairs')!)}><Icon name="plus" />Добавить лестницу на этот этаж</button>
       {unlinked > 0 && <p className="warn">Без связи: {unlinked}. Такие лестницы маршрут не использует.</p>}
+      {closed > 0 && <p className="warn">Закрыты для посетителей: {closed}. Маршрут через них не строится.</p>}
       {byFloor.map(({ f, list }) => (
         <div key={f.id}>
           <h4>{f.title}</h4>
@@ -302,7 +304,7 @@ function NavTab() {
                 <button className="name" onClick={() => { store.set({ floorId: c.floorId, selection: [c.id] }); setTimeout(() => viewApi.focus(c.id), 50); }}>
                   <Icon name="link" size={18} /><span>{c.name}</span>
                 </button>
-                <span className={'chip' + (c.nav!.links.length ? '' : ' bad')}>{c.nav!.links.length ? `связей: ${c.nav!.links.length}` : 'нет связи'}</span>
+                <span className={'chip' + (c.nav!.closed || !c.nav!.links.length ? ' bad' : '')}>{c.nav!.closed ? 'закрыта' : c.nav!.links.length ? `связей: ${c.nav!.links.length}` : 'нет связи'}</span>
               </li>
             ))}
           </ul>
@@ -552,6 +554,7 @@ function NavSection({ item }: { item: Item }) {
           <button key={k} className={nav.kind === k ? 'on' : ''} onClick={() => patchItems([item.id], { nav: { ...nav, kind: k } })}>{t}</button>
         ))}
       </div>
+      <label className="check compact"><input type="checkbox" checked={!!nav.closed} onChange={(e) => patchItems([item.id], { nav: { ...nav, closed: e.target.checked || undefined } })} />Закрыта для посетителей</label>
       {linked.length === 0 && <p className="warn">Пока ни с чем не связана — маршрут через неё не пойдёт.</p>}
       <ul className="list">
         {linked.map((o) => (

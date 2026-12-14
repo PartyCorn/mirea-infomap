@@ -32,7 +32,11 @@ export function normalizeProject(p: Project): Project {
   const floors: Project['floors'] = { ...p.floors };
   const order = (p.floorOrder ?? FLOOR_ORDER).filter((id) => floors[id]);
   for (const id of Object.keys(floors)) if (!order.includes(id)) order.push(id);
-  const items = p.items;
+  /** старые аудитории: литеру A в названии заменяем на русскую А */
+  const ruA = (s: string) => s.replace(/A/g, 'А');
+  const items = p.items.map((i) => (i.marker?.variant === 'room' && (i.marker.label.includes('A') || i.name.includes('A'))
+    ? { ...i, name: ruA(i.name), marker: { ...i.marker, label: ruA(i.marker.label) } }
+    : i));
   for (const id of order) {
     const f = floors[id];
     const b = isBuiltin(id) ? builtinFloor(id) : null;

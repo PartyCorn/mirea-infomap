@@ -1,5 +1,4 @@
 {
-  "rev": 3,
   "assets": {
     "toen5mjpp7gh": {
       "id": "toen5mjpp7gh",
@@ -50,7 +49,7 @@
       "height": 720
     }
   },
-  "name": "День открытых дверей ИТ",
+  "name": "День открытых дверей",
   "settings": {
     "idleSeconds": 120,
     "soonMinutes": 15,
@@ -65,6 +64,7 @@
     "date": "",
     "start": "11:00",
     "end": "15:00",
+    "printMapUrl": "https://priem.mirea.ru/roll-up/",
     "subtitle": "Кампус в78 • 15 ноября • 11:00–15:00"
   },
   "categories": [
@@ -384,10 +384,10 @@
   ],
   "links": [
     {
-      "id": "6qmtqnlg6bte",
-      "label": "Одноклассники",
-      "icon": "asset:toen5mjpp7gh",
-      "url": "https://ok.ru/rtumirea"
+      "id": "l-site",
+      "label": "Сайт",
+      "icon": "globe",
+      "url": "https://priem.mirea.ru"
     },
     {
       "id": "l-vk",
@@ -396,16 +396,10 @@
       "url": "https://vk.com/priem_mirea"
     },
     {
-      "id": "l-video",
-      "label": "Рутуб",
-      "icon": "asset:6kwkun2upnd0",
-      "url": "https://rutube.ru/u/priemmirea"
-    },
-    {
-      "id": "l-tg",
-      "label": "Телеграм",
-      "icon": "asset:1fe5c4slpriz",
-      "url": "https://t.me/priem_mirea"
+      "id": "q5ls2b0z609v",
+      "label": "Макс",
+      "icon": "asset:yb2i84ydq1c2",
+      "url": "https://max.ru/id7729040491_gos2"
     },
     {
       "id": "w69bwy285pvt",
@@ -414,46 +408,22 @@
       "url": "https://dzen.yandex.ru/rtumirea"
     },
     {
-      "id": "l-site",
-      "label": "Сайт",
-      "icon": "globe",
-      "url": "https://priem.mirea.ru"
+      "id": "l-video",
+      "label": "Рутуб",
+      "icon": "asset:6kwkun2upnd0",
+      "url": "https://rutube.ru/u/priemmirea"
     },
     {
-      "id": "q5ls2b0z609v",
-      "label": "Макс",
-      "icon": "asset:yb2i84ydq1c2",
-      "url": "https://max.ru/id7729040491_gos2"
+      "id": "6qmtqnlg6bte",
+      "label": "Одноклассники",
+      "icon": "asset:toen5mjpp7gh",
+      "url": "https://ok.ru/rtumirea"
+    },
+    {
+      "id": "l-tg",
+      "label": "Телеграм",
+      "icon": "asset:1fe5c4slpriz",
+      "url": "https://t.me/priem_mirea"
     }
-  ],
-  "registration": {
-    "title": "Регистрация",
-    "text": "Для прохождения регистрации на Дне открытых дверей необходимо подготовить QR-код для посещения мероприятия.",
-    "listTitle": "Его можно найти:",
-    "items": [
-      "В личном кабинете абитуриента: priem.mirea.ru/lk",
-      "В письме с подтверждением регистрации"
-    ],
-    "qrTitle": "Личный кабинет",
-    "qrUrl": "https://priem.mirea.ru/lk",
-    "panelTitle": "Приём документов на поступление",
-    "address": "Москва, проспект Вернадского, 86, стр. 2",
-    "siteUrl": "https://priem.mirea.ru",
-    "phone": "+7 499 322-20-30",
-    "email": "pk@mirea.ru",
-    "links": [
-      {
-        "title": "Гид по специальностям",
-        "url": "https://priem.mirea.ru/guide"
-      },
-      {
-        "title": "Календарь мероприятий",
-        "url": "https://priem.mirea.ru/events"
-      },
-      {
-        "title": "Подготовка к поступлению",
-        "url": "https://dovuz.mirea.ru"
-      }
-    ]
-  }
+  ]
 }

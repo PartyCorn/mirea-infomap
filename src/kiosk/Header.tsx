@@ -41,6 +41,7 @@ export function Header() {
 export function TopPills() {
   const clock = useClock();
   const events = useEvents();
+  const printUrl = useStore((s) => s.project.event.printMapUrl?.trim() ?? '');
   const moved = events.filter((e) => e.ev.status === 'moved' && e.st.phase !== 'done');
   const label = moved.length === 1 ? `Перенос → ${moved[0].loc ? pointTitle(store.state.project.items.find((i) => i.id === moved[0].ev.locationId) ?? { name: moved[0].loc.title, type: 'text' } as never) : moved[0].where}` : `Переносы: ${moved.length}`;
   const open = () => {
@@ -50,6 +51,7 @@ export function TopPills() {
   return (
     <div className="k-pills">
       {moved.length > 0 && <button className="k-pill warn" onClick={open}><Icon name="megaphone" size={18} />{label}</button>}
+      {printUrl && <button className="k-pill qr" onClick={() => store.openModal({ type: 'qr', title: 'Карта на телефон', url: printUrl })}><Icon name="smartphone" size={18} /><span>Карта на телефон</span></button>}
       <button className="k-pill clock" onClick={() => secretTap('clock')} aria-label="Время"><i className={'dot' + (clock.simulated ? ' sim' : '')} />{fmtMin(clock.minutes)}</button>
     </div>
   );

@@ -49,6 +49,8 @@ function EventTab() {
           <input ref={logo} type="file" hidden accept="image/*,.svg" onChange={async (ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (!f) return; try { const a = await fileToAsset(f); edit((pr) => ({ ...pr, assets: { ...pr.assets, [a.id]: a }, event: { ...pr.event, logoAssetId: a.id } })); } catch (err) { store.toast((err as Error).message); } }} />
         </div>
         {e.logoAssetId && p.assets[e.logoAssetId] && <img className="prev" src={p.assets[e.logoAssetId].data} alt="Логотип мероприятия" />}
+        <Text wide label="Печатная карта (ссылка для QR в шапке)" value={e.printMapUrl ?? ''} placeholder="https://…/карта.pdf" onCommit={(v) => up({ printMapUrl: v.trim() || undefined })} />
+        <p className="muted">Прямая публичная ссылка на PDF или изображение карты в облаке.</p>
       </Card>
 
       <Card title="Категории событий" actions={<Add label="Категория" onClick={() => edit((pr) => ({ ...pr, categories: [...pr.categories, { id: uid(), label: 'Новая', filter: 'Другое' }] }))} />}>

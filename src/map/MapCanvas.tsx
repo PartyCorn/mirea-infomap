@@ -97,6 +97,7 @@ export function MapCanvas() {
   const here = useStore((s) => s.project.settings.here);
   const highlight = useStore((s) => s.ui.highlight);
   const events = useEvents();
+  const [flash, setFlash] = useState<{ id: string; k: number } | null>(null);
   const badges = useMemo(() => {
     const m = new Map<string, 'live' | 'moved'>();
     for (const it of project.items) {
@@ -560,8 +561,15 @@ export function MapCanvas() {
           } else store.set({ nav: { ...st.nav, [st.nav.pick]: pt, pick: null, open: true } });
         }
       } else if (g.tapItem) {
-        const sel = st.multi && st.selection.includes(g.tapItem) ? st.selection.filter((s) => s !== g.tapItem) : st.multi ? [...st.selection, g.tapItem] : [g.tapItem];
-        store.set({ selection: sel, placeSel: null });
+        if (st.mode === 'view' && tapped?.nav?.closed) {
+          // закрытый переход: вместо активной метки — однократная красная вспышка и тост
+          setFlash({ id: g.tapItem, k: Date.now() });
+          store.toast(tapped.nav.kind === 'elevator' ? 'Этот лифт недоступен' : tapped.nav.kind === 'passage' ? 'Этот переход недоступен' : 'Эта лестница недоступна');
+          if (st.selection.length || st.placeSel) store.set({ selection: [], placeSel: null });
+        } else {
+          const sel = st.multi && st.selection.includes(g.tapItem) ? st.selection.filter((s) => s !== g.tapItem) : st.multi ? [...st.selection, g.tapItem] : [g.tapItem];
+          store.set({ selection: sel, placeSel: null });
+        }
       } else {
         const pl = st.mode === 'view' ? hitPlace(w.x, w.y) : null;
         if (pl) store.set({ placeSel: pl, selection: [] });
@@ -661,7 +669,7 @@ export function MapCanvas() {
           </g>
           {all && links.length > 0 && (
             <g className="links" pointerEvents="none">
-              {links.map(([a, b]) => { const pa = gp(a), pb = gp(b); return <line key={a.id + b.id} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke="#7d95b0" strokeOpacity={0.55} strokeWidth={1.6} strokeDasharray="5 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />; })}
+              {links.map(([a, b]) => { const pa = gp(a), pb = gp(b); const cl = a.nav?.closed || b.nav?.closed; return <line key={a.id + b.id} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke={cl ? '#e0463f' : '#7d95b0'} strokeOpacity={0.55} strokeWidth={1.6} strokeDasharray={cl ? '2 8' : '5 8'} strokeLinecap="round" vectorEffect="non-scaling-stroke" />; })}
             </g>
           )}
           <g className="route" pointerEvents="none">
@@ -754,6 +762,7 @@ export function MapCanvas() {
           </g>
           <g className="overlay">
             {mode === 'view' && sel.map((it) => { const o = offOf(it.floorId); return <g key={it.id} transform={`translate(${it.x + o.x} ${it.y + o.y})`} pointerEvents="none"><circle className="sel-ring" r={Math.max(it.w, it.h) / 2 + 9 / zoom} fill="rgba(47,111,219,.12)" stroke="#2f6fdb" strokeWidth={3 / zoom} /></g>; })}
+            {mode === 'view' && flash && (() => { const it = items.find((q) => q.id === flash.id); if (!it) return null; const o = offOf(it.floorId); return <g key={flash.k} transform={`translate(${it.x + o.x} ${it.y + o.y})`} pointerEvents="none" onAnimationEnd={() => setFlash(null)}><circle className="closed-flash" r={Math.max(it.w, it.h) / 2 + 9 / zoom} fill="rgba(224,70,63,.16)" stroke="#e0463f" strokeWidth={4 / zoom} /></g>; })()}
             {mode === 'edit' && sel.map((it) => { const o = offOf(it.floorId); return (
               <g key={it.id} transform={`translate(${it.x + o.x} ${it.y + o.y}) rotate(${it.rot})`} pointerEvents="none">
                 <rect x={-it.w / 2} y={-it.h / 2} width={it.w} height={it.h} fill="none" stroke={it.locked ? '#f59e0b' : '#2f6fdb'} strokeWidth={2 / zoom} strokeDasharray={`${8 / zoom} ${5 / zoom}`} />
@@ -884,6 +893,7 @@ const ItemView = memo(function ItemView({ item, asset, assets, selected, view, b
     <g data-item={item.id} className={'item' + (selected && !view ? ' selected' : '') + (item.locked ? ' locked' : '')} transform={`translate(${x} ${y}) rotate(${rot})`} opacity={dim ? Math.min(item.opacity, 0.28) : item.opacity} style={{ cursor: view || item.locked ? 'default' : 'move' }}>
       {body}
       {badge === 'live' && <circle cx={w / 2 - dot * 0.3} cy={-h / 2 + dot * 0.3} r={dot} fill="#17A673" stroke="#fff" strokeWidth={dot * 0.4} pointerEvents="none" />}
+      {item.nav?.closed && <line x1={-w * 0.34} y1={-h * 0.34} x2={w * 0.34} y2={h * 0.34} stroke="#e0463f" strokeOpacity={0.7} strokeWidth={Math.min(w, h) * 0.06} strokeLinecap="round" pointerEvents="none" />}
     </g>
   );
 });

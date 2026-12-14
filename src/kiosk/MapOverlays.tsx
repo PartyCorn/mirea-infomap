@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { store, useStore } from '../core/store';
+import { fold } from '../core/search';
 import { partnerView } from '../core/career';
 import { viewApi } from '../map/MapCanvas';
 import { floorTitle, isPoint, pointFromItem, pointTitle, type NavPoint, type Route } from '../map/nav';
 import { focusRoute } from '../map/routing';
-import { eventsAt, useEvents } from '../core/schedule';
+import { eventsAt, isBackupFor, useEvents, type EventView } from '../core/schedule';
 import { clearRoute, herePoint, quickGo, quickGoIcon, routeFrom, routeTo } from './actions';
 
 /** подвиды туалетов: по тапу раскрываются отдельные кнопки */
-const WC_SUBS: Array<[string, string]> = [['wcMan', 'Мужской'], ['wcWoman', 'Женский'], ['wcPair', 'Общий']];
+const WC_SUBS: Array<[string, string]> = [['wcMan', 'Мужской'], ['wcWoman', 'Женский']];
 
 export function QuickChips() {
   const quick = useStore((s) => s.project.quick);
@@ -20,7 +21,7 @@ export function QuickChips() {
   return (
     <div className="k-quick" role="toolbar" aria-label="Быстрый поиск">
       {quick.map((q) => {
-        const on = !!route && route.to.title.toLowerCase().includes(q.match.toLowerCase());
+        const on = !!route && fold(route.to.title).includes(fold(q.match));
         const isWc = q.match === 'wc';
         if (!isWc) return <button key={q.id} className={on ? 'on' : ''} onClick={() => quickGo(q)}><Icon name={q.icon} size={20} />{q.label}</button>;
         return (
@@ -88,6 +89,7 @@ export function PointCard() {
         <div className="k-point-event">
           <span className={evt.st.phase === 'live' ? 'live' : ''}>{evt.st.phase === 'live' ? 'Сейчас' : 'Далее'}</span><em>{evt.ev.start}–{evt.ev.end}</em>
           <p>{evt.cat?.label ? `${evt.cat.label} «${evt.ev.title}»` : evt.ev.title}</p>
+          {id && isBackupFor(evt, id) && <small className="k-point-backup">Резервная аудитория для этого мероприятия</small>}
         </div>
       )}
       {partner?.about && !evt && <p className="k-point-about">{partner.about}</p>}

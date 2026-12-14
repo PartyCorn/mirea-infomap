@@ -4,7 +4,12 @@ export type MarkerVariant = 'room' | 'badge' | 'dot' | 'icon' | 'meet' | 'pill';
 export type IconShape = 'square' | 'circle' | 'outline';
 
 export interface Frame { on: boolean; radius: number; padding: number; fill: string; stroke: string; shadow: boolean }
-export interface NavLink { kind: 'stairs' | 'elevator' | 'passage'; links: string[] }
+export interface NavLink {
+  kind: 'stairs' | 'elevator' | 'passage';
+  links: string[];
+  /** закрыта для посетителей: связь остаётся, но маршрут через неё не строится */
+  closed?: boolean;
+}
 
 export interface Item {
   id: string;
@@ -121,6 +126,8 @@ export interface EventInfo {
   end: string;
   /** логотип в шапке (из библиотеки файлов) */
   logoAssetId?: string;
+  /** прямая ссылка на печатную карту в облаке: в шапке киоска показывается QR */
+  printMapUrl?: string;
 }
 
 export interface Category { id: string; /** подпись на карточке */ label: string; /** вкладка фильтра */ filter: string }
@@ -136,6 +143,8 @@ export interface ScheduleEvent {
   category: string;
   /** id метки на карте или id места подложки */
   locationId: string;
+  /** запасная аудитория: та же система отсчёта, что у locationId */
+  backupLocationId?: string;
   /** подпись места, если нужно вместо автоматической */
   locationText?: string;
   speaker?: string;

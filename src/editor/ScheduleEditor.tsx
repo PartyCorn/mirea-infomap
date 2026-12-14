@@ -13,7 +13,7 @@ import type { Project, ScheduleEvent } from '../core/types';
 const edit = (fn: (p: Project) => Project) => store.commit(fn);
 const patchEvent = (id: string, patch: Partial<ScheduleEvent>) => edit((p) => ({ ...p, schedule: p.schedule.map((e) => (e.id === id ? { ...e, ...patch } : e)) }));
 
-const HEAD = ['Начало', 'Конец', 'Категория', 'Место', 'Название', 'Спикер', 'Описание', 'Статус', 'Перенесено из'];
+const HEAD = ['Начало', 'Конец', 'Категория', 'Место', 'Название', 'Спикер', 'Описание', 'Статус', 'Перенесено из', 'Резерв'];
 
 function placeLabel(p: Project, id: string) {
   const loc = resolveRef(p, id);
@@ -27,7 +27,7 @@ const shortPlace = (s: string) => s.replace(/^\s*(аудитория|стенд\
 
 function exportCsv() {
   const p = store.state.project;
-  const rows = [HEAD, ...p.schedule.map((e) => [e.start, e.end, p.categories.find((c) => c.id === e.category)?.label ?? e.category, placeLabel(p, e.locationId), e.title, e.speaker ?? '', e.description ?? '', e.status === 'moved' ? 'перенос' : e.status === 'cancelled' ? 'отмена' : '', e.movedFrom ?? ''])];
+  const rows = [HEAD, ...p.schedule.map((e) => [e.start, e.end, p.categories.find((c) => c.id === e.category)?.label ?? e.category, placeLabel(p, e.locationId), e.title, e.speaker ?? '', e.description ?? '', e.status === 'moved' ? 'перенос' : e.status === 'cancelled' ? 'отмена' : '', e.movedFrom ?? '', placeLabel(p, e.backupLocationId ?? '')])];
   void saveFileAs(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }), 'programma.csv');
 }
 
@@ -50,8 +50,11 @@ async function importCsv(file: File) {
     const where = g('Место');
     const locationId = named.get(where.toLowerCase()) ?? '';
     if (where && !locationId) unknown.add(where);
+    const backupWhere = g('Резерв');
+    const backupLocationId = named.get(backupWhere.toLowerCase()) ?? '';
+    if (backupWhere && !backupLocationId) unknown.add(backupWhere);
     const st = g('Статус').toLowerCase();
-    return { id: uid(), title: g('Название'), start: g('Начало') || p.event.start, end: g('Конец') || g('Начало') || p.event.start, category: cat?.id ?? '', locationId, speaker: g('Спикер') || undefined, description: g('Описание') || undefined, status: st.startsWith('перен') ? 'moved' : st.startsWith('отмен') ? 'cancelled' : 'normal', movedFrom: g('Перенесено из') || undefined } as ScheduleEvent;
+    return { id: uid(), title: g('Название'), start: g('Начало') || p.event.start, end: g('Конец') || g('Начало') || p.event.start, category: cat?.id ?? '', locationId, backupLocationId: backupLocationId || undefined, speaker: g('Спикер') || undefined, description: g('Описание') || undefined, status: st.startsWith('перен') ? 'moved' : st.startsWith('отмен') ? 'cancelled' : 'normal', movedFrom: g('Перенесено из') || undefined } as ScheduleEvent;
   }).filter((e) => e.title);
   askConfirm({
     title: 'Заменить программу?', ok: 'Заменить',
@@ -102,6 +105,7 @@ export function ScheduleEditor() {
                 <b className="mono">{ev.start}</b>
                 <span className="t">{ev.title || '(без названия)'}</span>
                 {ev.status !== 'normal' && <span className={'chip' + (ev.status === 'moved' ? ' moved' : '')}>{ev.status === 'moved' ? 'перенос' : 'отмена'}</span>}
+                {ev.backupLocationId && <span className="chip backup" title={`Резервная аудитория: ${placeLabel(project, ev.backupLocationId)}`}>резерв</span>}
                 {loc
                   ? <span className="where"><Icon name="pin" size={12} /><span>{shortPlace(ev.locationText || placeLabel(project, ev.locationId))}</span></span>
                   : <span className="miss">без места</span>}
@@ -122,6 +126,7 @@ export function ScheduleEditor() {
               <Select label="Категория" value={cur.category} onChange={(v) => patchEvent(cur.id, { category: v })} options={project.categories.map((c) => [c.id, c.label])} onAdd={addCat} onEdit={renameCat} />
             </div>
             <Select label="Место на карте (аудитория, стенд, зал)" wide value={cur.locationId} onChange={(v) => patchEvent(cur.id, { locationId: v })} options={placeOptions} placeholder="— место не указано —" />
+            <Select label="Резервная аудитория (необязательно)" wide value={cur.backupLocationId ?? ''} onChange={(v) => patchEvent(cur.id, { backupLocationId: v || undefined })} options={placeOptions} placeholder="— нет —" />
             <Text label="Своя подпись места (необязательно)" wide value={cur.locationText ?? ''} onCommit={(v) => patchEvent(cur.id, { locationText: v || undefined })} />
             <div className="fields3">
               <Pick label="Статус" value={cur.status} onChange={(v) => patchEvent(cur.id, { status: v as ScheduleEvent['status'] })} options={[['normal', 'Обычное'], ['moved', 'Перенос'], ['cancelled', 'Отменено']]} />

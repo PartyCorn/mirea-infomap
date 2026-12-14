@@ -3,6 +3,7 @@ import { Icon } from '../ui/Icon';
 import { Qr } from '../ui/Qr';
 import { SearchBox } from '../ui/SearchBox';
 import { store, useStore } from '../core/store';
+import { fold } from '../core/search';
 import { floorTitle, listPoints, type NavPoint } from '../map/nav';
 import { herePoint } from './actions';
 
@@ -27,7 +28,8 @@ export function Picker({ which }: { which: 'from' | 'to' }) {
   const project = useStore((s) => s.project);
   const [q, setQ] = useState('');
   const points = useMemo(() => listPoints(project), [project]);
-  const list = points.filter((p) => !q.trim() || (p.title + ' ' + floorTitle(p.floorId)).toLowerCase().includes(q.trim().toLowerCase()));
+  const fq = q.trim() ? fold(q.trim()) : '';
+  const list = points.filter((p) => !fq || fold(p.title + ' ' + floorTitle(p.floorId)).includes(fq));
   const choose = (p: NavPoint) => { store.set({ nav: { ...store.state.nav, [which]: p, open: true, from: which === 'to' ? store.state.nav.from ?? herePoint() : p }, ui: { ...store.state.ui, modal: null } }); };
   const here = herePoint();
   return (

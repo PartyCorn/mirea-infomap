@@ -3,7 +3,8 @@ import { Icon } from '../ui/Icon';
 import { SearchBox } from '../ui/SearchBox';
 import { store, useStore, type PanelTab } from '../core/store';
 import { filterTabs, isActual, useEvents, type EventView } from '../core/schedule';
-import { floorTitle, pointTitle } from '../map/nav';
+import { fold } from '../core/search';
+import { floorTitle, pointTitle, resolveRef } from '../map/nav';
 import { openEvent, openPartner, routeToEvent, showPoint, routeTo } from './actions';
 import { partnerView, partnerViews } from '../core/career';
 import type { Partner } from '../core/types';
@@ -40,6 +41,14 @@ const placeCode = (e: EventView) => {
   const it = store.state.project.items.find((i) => i.id === e.ev.locationId);
   return it ? pointTitle(it) : e.loc?.title ?? '';
 };
+/** подпись резервной аудитории: имя метки или название места подложки */
+const backupTitle = (e: EventView) => {
+  const id = e.ev.backupLocationId;
+  if (!id) return '';
+  const p = store.state.project;
+  const it = p.items.find((i) => i.id === id);
+  return it ? pointTitle(it) : resolveRef(p, id)?.title ?? '';
+};
 
 function EventRow({ e, selected }: { e: EventView; selected: boolean }) {
   return (
@@ -49,7 +58,7 @@ function EventRow({ e, selected }: { e: EventView; selected: boolean }) {
         <span className={'k-badge ' + badgeKind(e)}>{e.badge}</span>
       </div>
       <h3>{e.cat && e.cat.id !== 'presentation' && e.cat.id !== 'masterclass' && e.ev.title[0] !== '«' ? `«${e.ev.title}»` : e.ev.title}</h3>
-      <p>{e.ev.status === 'moved' ? '→ ' : ''}{[placeCode(e), e.where].filter(Boolean).join(' · ') || 'место не указано'}{e.ev.status === 'moved' && e.ev.movedFrom ? ` (было ${e.ev.movedFrom})` : ''}</p>
+      <p>{e.ev.status === 'moved' ? '→ ' : ''}{[placeCode(e), e.where].filter(Boolean).join(' · ') || 'место не указано'}{e.ev.status === 'moved' && e.ev.movedFrom ? ` (было ${e.ev.movedFrom})` : ''}{backupTitle(e) ? ` · резерв: ${backupTitle(e)}` : ''}</p>
     </button>
   );
 }
@@ -105,6 +114,7 @@ function EventSheet({ id }: { id: string }) {
       <dl>
         <div><dt>Время</dt><dd>{e.ev.start}–{e.ev.end}</dd></div>
         <div><dt>Место</dt><dd>{placeCode(e) ? `${placeCode(e)}, ` : ''}{e.where}{e.ev.status === 'moved' && e.ev.movedFrom ? ` (перенесено из ${e.ev.movedFrom})` : ''}</dd></div>
+        {backupTitle(e) && <div><dt>Резерв</dt><dd>{backupTitle(e)}</dd></div>}
         {e.ev.speaker && <div><dt>Спикер</dt><dd>{e.ev.speaker}</dd></div>}
       </dl>
       {e.ev.description && <p className="k-desc">{e.ev.description}</p>}
@@ -201,11 +211,11 @@ function PartnerSheet({ id }: { id: string }) {
 function SearchResults({ q }: { q: string }) {
   const project = useStore((s) => s.project);
   const events = useEvents();
-  const n = q.toLowerCase();
-  const evs = events.filter((e) => [e.ev.title, e.ev.speaker, e.where, e.cat?.label, ...(e.ev.programs ?? [])].some((s) => s?.toLowerCase().includes(n)));
-  const progs = project.directions.groups.flatMap((g) => g.programs).filter((p) => p.toLowerCase().includes(n));
-  const partners = partnerViews(project).filter((p) => p.name.toLowerCase().includes(n));
-  const rooms = project.items.filter((i) => !i.hidden && i.marker && ['room', 'badge', 'pill'].includes(i.marker.variant) && (pointTitle(i).toLowerCase().includes(n) || i.name.toLowerCase().includes(n)) && !project.career.partners.some((p) => p.itemId === i.id));
+  const n = fold(q);
+  const evs = events.filter((e) => [e.ev.title, e.ev.speaker, e.where, backupTitle(e), e.cat?.label, ...(e.ev.programs ?? [])].some((s) => !!s && fold(s).includes(n)));
+  const progs = project.directions.groups.flatMap((g) => g.programs).filter((p) => fold(p).includes(n));
+  const partners = partnerViews(project).filter((p) => fold(p.name).includes(n));
+  const rooms = project.items.filter((i) => !i.hidden && i.marker && ['room', 'badge', 'pill'].includes(i.marker.variant) && (fold(pointTitle(i)).includes(n) || fold(i.name).includes(n)) && !project.career.partners.some((p) => p.itemId === i.id));
   const nothing = !evs.length && !progs.length && !partners.length && !rooms.length;
   return (
     <div className="k-tab"><div className="k-scroll">

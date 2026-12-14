@@ -23,7 +23,7 @@
 .k-title h1 { font-size: 1.28rem; font-weight: 700; display: flex; align-items: center; gap: .6rem; line-height: 1.2; }
 .k-title p { font-size: .85rem; color: var(--mut); margin-top: .1rem; }
 
-.k-pills { position: absolute; top: .9rem; right: .9rem; display: flex; gap: .6rem; align-items: center; }
+.k-pills { position: absolute; top: .9rem; right: .9rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 44%; }
 .k-pills .k-pill { display: flex; align-items: center; gap: .5rem; min-height: 2.7rem; padding: 0 1rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); font-weight: 700; font-size: .95rem; }
 .k-pills .k-pill.warn { background: #ffe3d6; color: #8a2e0b; }
 .k-pills .k-pill.clock { font-variant-numeric: tabular-nums; background: #fff; }
@@ -82,6 +82,7 @@
 .k-point-event span { font-weight: 700; color: var(--mut); } .k-point-event span.live { color: #0d7a52; }
 .k-point-event em { float: right; font-style: normal; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--blue); }
 .k-point-event p { margin-top: .25rem; font-weight: 500; line-height: 1.35; }
+.k-point-backup { display: block; margin-top: .3rem; font-size: .75rem; font-weight: 700; color: #0d7a52; }
 .k-point-about { margin-top: .6rem; font-size: .85rem; color: var(--mut); }
 .k-point-actions { display: flex; gap: .6rem; margin-top: .8rem; }
 .k-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.1rem; border-radius: .9rem; font-weight: 700; font-size: .92rem; border: .1rem solid var(--line) !important; background: #fff !important; flex: 1; }
@@ -235,6 +236,9 @@ html.is-kiosk, html.is-kiosk * { cursor: none !important; }
   .kiosk { flex-direction: column; }
   .k-panel { width: auto; height: 46%; }
   .k-header { max-width: 80%; }
+  .k-pills { max-width: 52%; }
+  .k-pill.qr span { display: none; }
+  .k-pill.qr { padding: 0 .75rem; }
   .k-br { max-width: 60%; }
 }
 

@@ -41,11 +41,14 @@ export function useEvents(): EventView[] {
   return useMemo(() => buildEvents(project, clock), [project.schedule, project.categories, project.items, project.floors, project.event, project.settings.soonMinutes, key]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** что происходит у метки: идёт сейчас, ближайшее, перенос */
+/** события, привязанные к точке: основное место или резервная аудитория */
 export function eventsAt(events: EventView[], itemOrPlaceId: string) {
-  const here = events.filter((e) => e.ev.locationId === itemOrPlaceId && e.ev.status !== 'cancelled');
+  const here = events.filter((e) => (e.ev.locationId === itemOrPlaceId || e.ev.backupLocationId === itemOrPlaceId) && e.ev.status !== 'cancelled');
   return { live: here.find((e) => e.st.phase === 'live'), next: here.find((e) => e.st.phase === 'soon' || e.st.phase === 'later'), all: here };
 }
+
+/** точка — резервная аудитория этого события, а не основное место */
+export const isBackupFor = (e: EventView, itemOrPlaceId: string) => e.ev.locationId !== itemOrPlaceId && e.ev.backupLocationId === itemOrPlaceId;
 
 export const isActual = (e: EventView) => e.st.phase === 'live' || e.st.phase === 'soon';
 

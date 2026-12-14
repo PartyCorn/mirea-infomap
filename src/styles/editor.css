@@ -238,6 +238,8 @@ select { border: 1px solid var(--line); border-radius: 8px; min-height: 42px; fo
 
 /* ---------- v3 ---------- */
 .sel-ring { animation: pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.closed-flash { animation: flash-closed .9s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes flash-closed { 0% { opacity: 1; transform: scale(.65); } 55% { opacity: .9; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.35); } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .floors-list li.sel { background: var(--brand-l); border-radius: 10px; }
 .floors-list li:hover:not(.sel) { background: #f6f8fc; }
@@ -299,7 +301,7 @@ button:disabled.mini { opacity: .3; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 6px 0; }
 .warnline { display: flex; gap: 8px; align-items: center; color: #8a5a0b; background: #fff4e5; padding: 8px 12px; border-radius: 10px; }
 .mono { font-family: ui-monospace, Consolas, monospace; }
-.chip { font-size: 11px; background: var(--brand-l); color: var(--brand-d); border-radius: 6px; padding: 2px 7px; white-space: nowrap; } .chip.bad { background: #fde3e3; color: #a12d2d; } .chip.moved { background: #fde9a9; color: #7a5200; }
+.chip { font-size: 11px; background: var(--brand-l); color: var(--brand-d); border-radius: 6px; padding: 2px 7px; white-space: nowrap; } .chip.bad { background: #fde3e3; color: #a12d2d; } .chip.moved { background: #fde9a9; color: #7a5200; } .chip.backup { background: #e4f3ec; color: #0d7a52; }
 .sched { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; gap: 14px; flex: 1; min-height: 0; padding: 14px 16px; }
 .sched-list { overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); } .sched-form { overflow: auto; }
 .sched-tools { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }

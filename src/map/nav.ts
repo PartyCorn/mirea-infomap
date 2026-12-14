@@ -1,5 +1,6 @@
 import { parseFloor } from './floors';
 import { store } from '../core/store';
+import { fold } from '../core/search';
 import type { FloorState, Item, ParsedFloor, Project } from '../core/types';
 
 /* ===== модель ===== */
@@ -57,10 +58,10 @@ export function resolveRef(p: Project, id: string): NavPoint | null {
 
 /** кандидаты для быстрой кнопки: метки с тегом либо названием, содержащим подстроку; места подложки по названию */
 export function matchPoints(p: Project, match: string): NavPoint[] {
-  const m = match.trim().toLowerCase();
+  const m = fold(match.trim());
   if (!m) return [];
-  const out: NavPoint[] = p.items.filter((i) => !i.hidden && (i.tag === m || pointTitle(i).toLowerCase().includes(m) || i.name.toLowerCase().includes(m))).map(pointFromItem);
-  for (const f of floorOrder(p)) out.push(...floorPlaces(p, f).filter((q) => q.title.toLowerCase().includes(m)));
+  const out: NavPoint[] = p.items.filter((i) => !i.hidden && (i.tag === m || fold(pointTitle(i)).includes(m) || fold(i.name).includes(m))).map(pointFromItem);
+  for (const f of floorOrder(p)) out.push(...floorPlaces(p, f).filter((q) => fold(q.title).includes(m)));
   return out;
 }
 
@@ -308,7 +309,7 @@ function itemObstacles(g: Grid, items: Item[], skip: Set<string>): Float32Array 
   const extra = new Float32Array(g.w * g.h);
   const MARGIN = 7;
   for (const it of items) {
-    if (skip.has(it.id) || it.hidden || it.nav || it.type === 'text') continue;
+    if (skip.has(it.id) || it.hidden || (it.nav && !it.nav.closed) || it.type === 'text') continue;
     const r = Math.hypot(it.w, it.h) / 2;
     const reach = r + MARGIN;
     const cx0 = Math.max(0, Math.floor((it.x - reach - g.x0) / CELL)), cx1 = Math.min(g.w - 1, Math.ceil((it.x + reach - g.x0) / CELL));
@@ -321,7 +322,8 @@ function itemObstacles(g: Grid, items: Item[], skip: Set<string>): Float32Array 
       const dx = Math.max(Math.abs(lx) - it.w / 2, 0), dy = Math.max(Math.abs(ly) - it.h / 2, 0);
       const d = Math.hypot(dx, dy);
       if (d >= MARGIN) continue;
-      const v = d <= 0 ? 5 : 0.6 + (1 - d / MARGIN) * 2.4;
+      // закрытая лестница — жёсткая коллизия: мимо неё не пройти, если только нет другого пути
+      const v = it.nav?.closed ? 50 : d <= 0 ? 5 : 0.6 + (1 - d / MARGIN) * 2.4;
       const i = cy * g.w + cx;
       if (v > extra[i]) extra[i] = v;
     }
@@ -359,14 +361,14 @@ export function planRoute(project: Project, fromIn: NavPoint, toIn: NavPoint): R
     if (cur === undefined || c < cur) { adj.get(a)!.set(b, c); adj.get(b)!.set(a, c); }
   };
   for (const it of project.items) {
-    if (!it.nav || it.hidden) continue;
+    if (!it.nav || it.hidden || it.nav.closed) continue;
     nodes.set(it.id, { id: it.id, floorId: it.floorId, x: it.x, y: it.y, title: it.name });
   }
   for (const it of project.items) {
     if (!it.nav || it.hidden) continue;
     for (const l of it.nav.links) {
       const o = items.get(l);
-      if (!o || !o.nav || o.hidden) continue;
+      if (!o || !o.nav || o.hidden || it.nav.closed || o.nav.closed) continue;
       // переход между этажами не зависит от «длины» лестницы: все лестницы равны
       addEdge(it.id, o.id, it.nav.kind === 'elevator' ? 90 : 60);
     }
@@ -401,7 +403,9 @@ export function planRoute(project: Project, fromIn: NavPoint, toIn: NavPoint): R
     const cn = nodes.get(cur)!;
     for (const [id, c] of adj.get(cur) ?? []) {
       if (done.has(id)) continue;
-      const nd = cd + c;
+      // первый переход: дорога до него считается дважды — берём лестницу, ближайшую к старту,
+      // а не ту, что ближе к цели: так проще следовать маршруту и часто быстрее
+      const nd = cd + c + (cn.floorId === from.floorId ? cd : 0);
       if (nd < (distMap.get(id) ?? Infinity)) { distMap.set(id, nd); prev.set(id, { from: cur, link: true }); }
     }
     for (const other of nodes.values()) {
@@ -415,7 +419,10 @@ export function planRoute(project: Project, fromIn: NavPoint, toIn: NavPoint): R
   }
   if (!distMap.has('T') || !prev.has('T')) {
     if (from.floorId === to.floorId) return { error: 'Не удалось найти проход между этими точками. Проверьте, что точки находятся внутри проходимой области.' };
-    return { error: `Нет пути с «${floorTitle(from.floorId)}» на «${floorTitle(to.floorId)}». Свяжите лестницы между этажами в редакторе (вкладка «Навигация»).` };
+    const closed = project.items.some((i) => i.nav?.closed);
+    return { error: closed
+      ? `Нет пути с «${floorTitle(from.floorId)}» на «${floorTitle(to.floorId)}» — часть переходов помечена закрытыми для посетителей.`
+      : `Нет пути с «${floorTitle(from.floorId)}» на «${floorTitle(to.floorId)}». Свяжите лестницы между этажами в редакторе (вкладка «Навигация»).` };
   }
 
   const chain: string[] = ['T'];
