@@ -6,6 +6,7 @@ import { Text } from './forms';
 import { ScheduleEditor } from './ScheduleEditor';
 import { ContentEditor } from './ContentEditor';
 import { SettingsEditor } from './SettingsEditor';
+import { StartScreen } from './StartScreen';
 import { duplicateItems, patchItems, removeItems, store, useStore, type EditorSection } from '../core/store';
 import { chooseAndImport, exportToFile, importFile } from '../core/transfer';
 import { exitEditor } from '../kiosk/secret';
@@ -30,6 +31,7 @@ export function EditorApp() {
   const hasSel = useStore((s) => s.selection.length > 0);
   const showWalkable = useStore((s) => s.showWalkable);
   const pickHere = useStore((s) => s.nav.pick === 'here');
+  const start = useStore((s) => s.start);
   const importRef = useRef<HTMLInputElement>(null);
 
   // один раз за сессию: тихо подсказываем, если на GitHub вышла новая версия
@@ -46,6 +48,7 @@ export function EditorApp() {
     const onKey = (e: KeyboardEvent) => {
       if (textual(e.target as HTMLElement)) return;
       const st = store.state;
+      if (st.start) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) store.redo(); else store.undo(); return; }
       if (mod && e.code === 'KeyY') { e.preventDefault(); store.redo(); return; }
@@ -82,6 +85,9 @@ export function EditorApp() {
 
   const toPreview = () => { store.set({ mode: 'view', selection: [], multi: false }); store.resetKiosk(); };
   const closeApp = () => askConfirm({ title: 'Закрыть приложение?', text: 'Киоск придётся запустить заново.', ok: 'Закрыть', run: async () => { if (await flushSave()) await quitApp(); } });
+  const toStart = () => { void flushSave().then(() => store.set({ start: true, selection: [] })); };
+
+  if (start) return <StartScreen />;
 
   return (
     <div className="app edit">
@@ -101,6 +107,7 @@ export function EditorApp() {
           <span className="sep" />
           <IconBtn icon="download" title="Сохранить в файл .dodmap" label="Сохранить" onClick={() => void exportToFile()} />
           <IconBtn icon="upload" title="Загрузить файл .dodmap" label="Загрузить" onClick={() => void chooseAndImport(importRef.current)} />
+          <IconBtn icon="list" title="Все проекты" label="Проекты" onClick={toStart} />
           <input ref={importRef} type="file" hidden accept=".dodmap,.zip" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} />
         </div>
         <button className="btn primary" onClick={kiosk ? () => exitEditor() : toPreview}><Icon name={kiosk ? 'power' : 'view'} size={18} /><span className="lbl">{kiosk ? 'Выйти в киоск' : 'Просмотр'}</span></button>

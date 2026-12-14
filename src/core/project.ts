@@ -6,7 +6,7 @@ import {
   defaultCategories, defaultDirections, defaultEvent, defaultLinks, defaultQuick, defaultSettings,
 } from './defaults';
 
-/** новый проект: карта — всегда встроенные подложки, содержимое — из шаблона (пустой шаблон = базовая основа) */
+/** новый проект: карта — всегда встроенные подложки, содержимое — из встроенного шаблона */
 export function createProject(): Project {
   const floors: Project['floors'] = {};
   for (const id of FLOOR_ORDER) floors[id] = builtinFloor(id);

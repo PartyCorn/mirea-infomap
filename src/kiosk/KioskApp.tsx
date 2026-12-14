@@ -46,7 +46,8 @@ export function KioskApp() {
   useIdleReset();
   useEffect(() => {
     const root = document.documentElement;
-    root.style.fontSize = 'clamp(13px, calc(6px + 0.78vw), 30px)';
+    // масштаб от длинной стороны: на вертикальном экране такой же, как на горизонтальном того же физического размера
+    root.style.fontSize = 'clamp(13px, calc(6px + max(0.78vw, 0.78vh)), 30px)';
     return () => { root.style.fontSize = ''; };
   }, []);
   const [simOpen, setSimOpen] = useState(false);
@@ -93,8 +94,10 @@ export function KioskApp() {
     <div className={'kiosk' + (ui.panelOpen ? '' : ' wide')}>
       <section className="k-stage">
         <MapCanvas />
-        <Header />
-        <TopPills />
+        <div className="k-top">
+          <Header />
+          <TopPills />
+        </div>
         <QuickChips />
         <FloorSwitch />
         <button className="k-handle" aria-label={ui.panelOpen ? 'Скрыть панель' : 'Показать панель'} onClick={() => store.patchUi({ panelOpen: !ui.panelOpen })}>

@@ -9,11 +9,12 @@ import { useRoutePlanner } from '../map/routing';
 
 async function boot() {
   const info = await launchInfo();
-  const { project, initialize } = await loadInitialProject();
-  store.set({ kiosk: info.kiosk, dataDir: info.dataDir });
+  const previous = new URLSearchParams(location.search).has('previous');
+  const { project, initialize, start } = await loadInitialProject({ kiosk: info.kiosk, previous });
+  store.set({ kiosk: info.kiosk, dataDir: info.dataDir, start });
   store.loadProject(project);
   const pref = localStorage.getItem('dod.mode');
-  store.set({ mode: info.kiosk ? 'view' : pref === 'view' ? 'view' : 'edit' });
+  store.set({ mode: info.kiosk || (!start && pref === 'view') ? 'view' : 'edit' });
   if (!info.kiosk) store.set({ sim: { on: true, paused: false, speed: 1, anchorReal: Date.now(), anchorMin: 12 * 60 + 15 } });
   store.resetKiosk();
   if (initialize) scheduleSave();

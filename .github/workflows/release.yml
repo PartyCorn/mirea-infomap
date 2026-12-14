@@ -73,16 +73,7 @@ jobs:
         run: |
           tag="$GITHUB_REF_NAME"
           prev="$(git tag --list 'v*' --sort=-v:refname | grep -vxF "$tag" | head -1)"
-          {
-            echo "## Коммиты релиза"
-            if [ -n "$prev" ]; then
-              echo "_с \`$prev\` по \`$tag\`_"
-              echo
-              git log --no-merges --format='- %s (%h)' "$prev..$tag"
-            else
-              echo "_первый релиз_"
-            fi
-          } > release-body.md
+          git log --no-merges --format='**%s**%n%b%n' "${prev:+$prev..}$tag" > release-body.md
       - uses: actions/download-artifact@v4
         with:
           path: bundles

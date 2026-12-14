@@ -71,6 +71,10 @@ export interface AppState {
   resetTick: number;
   recoveryNotice: string | null;
   saveState: 'idle' | 'saving' | 'saved' | 'error';
+  /** стартовый экран редактора: список проектов и создание нового */
+  start: boolean;
+  /** найдена новая версия на GitHub (тег) — кнопка «Обновить» на стартовом экране */
+  updateTag: string | null;
 }
 
 type Listener = () => void;
@@ -97,7 +101,7 @@ class Store {
     sim: defaultSim(),
     ui: defaultUi(),
     resetTick: 0,
-    saveState: 'idle', recoveryNotice: null,
+    saveState: 'idle', recoveryNotice: null, start: false, updateTag: null,
     nav: { open: false, from: null, to: null, pick: null, picker: null, route: null, error: null },
   };
   private listeners = new Set<Listener>();

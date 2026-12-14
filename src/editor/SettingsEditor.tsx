@@ -2,9 +2,8 @@ import { useRef, useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { SimBar } from '../ui/SimBar';
 import { Card, Num, Pick } from './forms';
-import { store, useStore, askConfirm } from '../core/store';
+import { store, useStore } from '../core/store';
 import { chooseAndImport, exportToFile, importFile, newEvent } from '../core/transfer';
-import { saveTemplate } from '../core/template';
 import { appVersion, checkUpdate } from '../core/update';
 import { DEFAULT_PIN, hashPin, newSalt } from '../core/defaults';
 import { floorTitle, listPoints } from '../map/nav';
@@ -64,20 +63,6 @@ export function SettingsEditor() {
         </div>
         {dataDir && <p className="muted">Файл приложения: <code>{dataDir}</code> (<b>event.dodmap</b>). Заменили его и перезапустили приложение — киоск покажет новые данные.</p>}
       </Card>
-
-      {import.meta.env.DEV && (
-        <Card title="Шаблон нового проекта (dev)">
-          <p className="muted">Текущий проект без карты и подложек запишется в <code>src/core/template.json</code> — из него создаются новые проекты («Начать заново» и первый запуск). Закоммитите файл, и шаблон появится на других компьютерах.</p>
-          <div className="btn-row wrap">
-            <button className="btn" onClick={() => askConfirm({
-              title: 'Сохранить шаблон?',
-              text: 'Файл src/core/template.json будет заменён текущим проектом (без карты и картинок подложек). Новые проекты будут создаваться из него.',
-              ok: 'Сохранить',
-              run: () => { void saveTemplate(store.state.project).then((ok) => store.toast(ok ? 'Шаблон записан в src/core/template.json' : 'Не удалось записать файл — запускайте через npm run dev')); },
-            })}><Icon name="save" size={18} />Сохранить текущий проект как шаблон</button>
-          </div>
-        </Card>
-      )}
 
       <Card title="Время (симуляция для проверки)"><SimBar /><p className="muted">Симуляция действует только до перезапуска и не меняет сохранённые данные. В режиме киоска всегда идёт реальное время.</p></Card>
 

@@ -18,13 +18,17 @@
 .here-pulse { animation: pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
 
-.k-header { position: absolute; top: .9rem; left: .9rem; display: flex; align-items: center; gap: .8rem; padding: .55rem 1.2rem .55rem .6rem; background: #fff; border-radius: 1.2rem; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); max-width: 55%; }
+/* шапка и часы одной строкой поверх карты: во flex перекрытие исключено */
+.k-top { position: absolute; top: .9rem; left: .9rem; right: .9rem; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; pointer-events: none; }
+.k-top > * { pointer-events: auto; }
+.k-header { flex: 0 1 auto; min-width: 0; max-width: 55%; display: flex; align-items: center; gap: .8rem; padding: .55rem 1.2rem .55rem .6rem; background: #fff; border-radius: 1.2rem; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); }
+.k-title { min-width: 0; }
 .k-logo { display: grid; place-items: center; padding: 0 !important; border-radius: .8rem; }
-.k-title h1 { font-size: 1.28rem; font-weight: 700; display: flex; align-items: center; gap: .6rem; line-height: 1.2; }
-.k-title p { font-size: .85rem; color: var(--mut); margin-top: .1rem; }
+.k-title h1 { font-size: 1.28rem; font-weight: 700; display: flex; align-items: center; gap: .6rem; line-height: 1.2; overflow: hidden; }
+.k-title p { font-size: .85rem; color: var(--mut); margin-top: .1rem; overflow: hidden; }
 
-.k-pills { position: absolute; top: .9rem; right: .9rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 44%; }
-.k-pills .k-pill { display: flex; align-items: center; gap: .5rem; min-height: 2.7rem; padding: 0 1rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); font-weight: 700; font-size: .95rem; }
+.k-pills { flex: 0 1 auto; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 46%; }
+.k-pills .k-pill { flex: none; white-space: nowrap; display: flex; align-items: center; gap: .5rem; min-height: 2.7rem; padding: 0 1rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 .2rem 1rem rgba(15,27,51,.1); font-weight: 700; font-size: .95rem; }
 .k-pills .k-pill.warn { background: #ffe3d6; color: #8a2e0b; }
 .k-pills .k-pill.clock { font-variant-numeric: tabular-nums; background: #fff; }
 .k-pill .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--green); }
@@ -235,11 +239,16 @@ html.is-kiosk, html.is-kiosk * { cursor: none !important; }
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .kiosk { flex-direction: column; }
   .k-panel { width: auto; height: 46%; }
-  .k-header { max-width: 80%; }
+  .k-header { max-width: 74%; }
   .k-pills { max-width: 52%; }
   .k-pill.qr span { display: none; }
   .k-pill.qr { padding: 0 .75rem; }
-  .k-br { max-width: 60%; }
+  .k-quick { max-width: calc(100% - 1.8rem); flex-wrap: wrap; }
+  .k-br { max-width: 62%; }
+  /* карточка маршрута/точки влезает в укороченную сцену и не задевает быстрые кнопки */
+  .k-point, .k-route { max-height: 34vh; overflow: auto; }
+  /* QR-попап поднимаем над панелью снизу */
+  .kiosk:not(.wide) .kiosk-modal.corner { padding-bottom: calc(46vh + 1rem); }
 }
 
 .k-dock-pop { position: absolute; left: 0; bottom: calc(100% + .6rem); padding: .6rem .7rem; background: rgba(15,27,51,.96); border-radius: 1.1rem; box-shadow: 0 .6rem 2rem rgba(0,0,0,.35); animation: pop-bl .16s ease; transform-origin: left bottom; }

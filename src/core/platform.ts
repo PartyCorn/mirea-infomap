@@ -30,6 +30,34 @@ export async function quitApp() {
   if (isTauri()) await (await core()).invoke('quit_app');
 }
 
+/* ---------- шаблоны: файлы в папке данных/templates (Tauri) ---------- */
+
+export interface TemplateFile { id: string; name: string; updated: number }
+
+const idHeader = (id: string) => ({ headers: { id: encodeURIComponent(id) } });
+
+export async function listTemplateFiles(): Promise<TemplateFile[]> {
+  if (!isTauri()) return [];
+  return (await core()).invoke<TemplateFile[]>('list_templates');
+}
+
+export async function readTemplateFile(id: string): Promise<Uint8Array> {
+  const buf = await (await core()).invoke<ArrayBuffer>('read_template', { id });
+  return new Uint8Array(buf);
+}
+
+export async function writeTemplateFile(id: string, bytes: Uint8Array): Promise<void> {
+  await (await core()).invoke('write_template', bytes, idHeader(id));
+}
+
+export async function deleteTemplateFile(id: string): Promise<void> {
+  await (await core()).invoke('delete_template', { id });
+}
+
+export async function renameTemplateFile(id: string, to: string): Promise<void> {
+  await (await core()).invoke('rename_template', { id, to });
+}
+
 const pathHeader = (p: string) => ({ headers: { path: encodeURIComponent(p) } });
 
 /** сохранить файл: в Tauri — диалог «Сохранить как», в браузере — обычная загрузка */

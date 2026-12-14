@@ -1,9 +1,26 @@
 import pkg from '../../package.json';
 import { store } from './store';
+import { isTauri } from './platform';
 
 const REPO = 'PartyCorn/mirea-infomap';
 
 export const appVersion = pkg.version;
+
+const REPO_URL = `https://github.com/${REPO}`;
+
+/** страница релизов (тег — конкретный релиз, без него — список) */
+export const releasesUrl = (tag?: string | null) => `${REPO_URL}/releases${tag ? `/tag/${tag}` : ''}`;
+
+/** открыть страницу релизов в браузере: в Tauri — системный браузер, в браузере — новая вкладка */
+export async function openReleases(tag?: string | null): Promise<void> {
+  const url = releasesUrl(tag);
+  if (isTauri()) {
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    await openUrl(url);
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
+}
 
 /** новее ли тег, чем установленная версия (сравнение X.Y.Z, лишние сегменты игнорируются) */
 const isNewer = (tag: string) => {
@@ -26,7 +43,9 @@ export async function checkUpdate(auto = false): Promise<boolean> {
     const tag = String(((await r.json()) as { tag_name?: string }).tag_name ?? '');
     if (!tag) throw new Error('пустой ответ');
     if (isNewer(tag)) {
-      store.toast(`Доступна версия ${tag} — github.com/${REPO}/releases`);
+      store.set({ updateTag: tag });
+      // на стартовом экране вместо тоста — кнопка «Обновить»
+      if (!auto || !store.state.start) store.toast(`Доступна версия ${tag} — github.com/${REPO}/releases`);
       return true;
     }
     if (!auto) store.toast(`Обновлений нет — установлена ${appVersion}`);

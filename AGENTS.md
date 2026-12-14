@@ -7,11 +7,11 @@
 - **Обычный запуск**: открывается редактор; «Просмотр» показывает интерфейс киоска с панелью симуляции времени.
 
 ## Карта кода
-- `src/core` — данные и логика без UI: `types.ts` (модель проекта), `store.ts` (единый стор + undo/redo), `defaults.ts` (демо-данные), `project.ts` (создание и миграция), `time.ts` (часы, симуляция, статусы событий), `schedule.ts` (события + привязка к картам), `io.ts` (формат `.dodmap`), `persist.ts` (IndexedDB + файл Tauri), `transfer.ts`, `platform.ts` (мост к Tauri), `qr.ts`, `sha256.ts`, `csv.ts`.
+- `src/core` — данные и логика без UI: `types.ts` (модель проекта), `store.ts` (единый стор + undo/redo), `defaults.ts` (демо-данные), `project.ts` (создание и миграция), `time.ts` (часы, симуляция, статусы событий), `schedule.ts` (события + привязка к картам), `io.ts` (формат `.dodmap`), `kv.ts` (ключ-значение IndexedDB), `persist.ts` (история проектов в IndexedDB + файл Tauri), `projects.ts` (открыть/создать/переименовать/удалить проект), `template.ts` (встроенный шаблон), `templates.ts` (шаблоны: файлы `templates/*.dodmap` в Tauri, IndexedDB в браузере), `transfer.ts`, `platform.ts` (мост к Tauri), `qr.ts`, `sha256.ts`, `csv.ts`.
 - `src/map` — карта: `MapCanvas.tsx` (SVG, жесты, метки), `nav.ts` (сетка проходимости, A*, маршруты между этажами), `routing.ts`, `floors.ts` (разбор подложек), `markerIcons.ts`.
 - `src/kiosk` — интерфейс киоска: `KioskApp`, `Panel` (3 вкладки + поиск), `MapOverlays`, `Modals`, `Header`, `actions.ts` (все действия: открыть событие, маршрут, быстрые кнопки).
-- `src/editor` — редактор: `EditorApp` (разделы), `MapPanels` (инструменты карты), `ScheduleEditor`, `ContentEditor`, `SettingsEditor`, `forms.tsx`.
-- `src/ui` — общие компоненты (Icon, Qr, Keyboard, SearchBox, SimBar). `src/styles` — `kiosk.css` (rem, масштабируется от ширины экрана), `editor.css` (px).
+- `src/editor` — редактор: `EditorApp` (разделы), `StartScreen` (стартовый экран: список проектов, новый из шаблона), `MapPanels` (инструменты карты), `ScheduleEditor`, `ContentEditor`, `SettingsEditor`, `forms.tsx`.
+- `src/ui` — общие компоненты (Icon, Qr, Keyboard, SearchBox, SimBar). `src/styles` — `kiosk.css` (rem, масштабируется от длинной стороны экрана; вертикальная ориентация — колонкой), `editor.css` (px).
 - `floors/*.svg` — подложки этажей (`manifest.json` — порядок и названия). `src-tauri` — Rust: чтение/запись `event.dodmap`, флаг `--kiosk`, диалоги.
 - `docs/` — подробности: `ARCHITECTURE.md`, `DATA-FORMAT.md`, `OPERATIONS.md`.
 
