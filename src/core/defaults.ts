@@ -1,4 +1,4 @@
-import type { Category, Directions, EventInfo, QuickChip, Registration, Settings, SocialLink } from './types';
+import type { Category, Directions, EventInfo, QuickChip, Settings, SocialLink } from './types';
 import { sha256 } from './sha256';
 
 export const DEFAULT_PIN = '0000';
@@ -31,11 +31,6 @@ export const defaultLinks = (): SocialLink[] => [
   { id: 'l-video', label: 'Видео', icon: 'video', url: 'https://rutube.ru/' },
   { id: 'l-site', label: 'Сайт', icon: 'globe', url: 'https://www.mirea.ru/' },
 ];
-
-/** пустая оболочка: раздел появляется, когда его заполнили в шаблоне */
-export const defaultRegistration = (): Registration => ({
-  title: '', text: '', listTitle: '', items: [], qrTitle: '', qrUrl: '', panelTitle: '', address: '', siteUrl: '', phone: '', email: '', links: [],
-});
 
 export const defaultDirections = (): Directions => ({
   groups: [],

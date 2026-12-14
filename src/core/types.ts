@@ -1,6 +1,4 @@
 export const SCHEMA = 3;
-/** ревизия данных проекта (для миграций) */
-export const DATA_REV = 3;
 
 export type MarkerVariant = 'room' | 'badge' | 'dot' | 'icon' | 'meet' | 'pill';
 export type IconShape = 'square' | 'circle' | 'outline';
@@ -81,7 +79,6 @@ export interface FloorState {
 
 export interface Project {
   schema: number;
-  rev?: number;
   floorOrder?: string[];
   name: string;
   floors: Record<string, FloorState>;
@@ -96,7 +93,6 @@ export interface Project {
   career: Career;
   quick: QuickChip[];
   links: SocialLink[];
-  registration: Registration;
 }
 
 export interface Settings {
@@ -159,21 +155,6 @@ export interface Career { professions: string[]; partners: Partner[] }
 
 export interface QuickChip { id: string; label: string; icon: string; /** тег метки или часть названия места */ match: string }
 export interface SocialLink { id: string; label: string; icon: string; url: string }
-
-export interface Registration {
-  title: string;
-  text: string;
-  listTitle: string;
-  items: string[];
-  qrTitle: string;
-  qrUrl: string;
-  panelTitle: string;
-  address: string;
-  siteUrl: string;
-  phone: string;
-  email: string;
-  links: Array<{ title: string; url: string }>;
-}
 
 export interface ViewBox { x: number; y: number; w: number; h: number }
 

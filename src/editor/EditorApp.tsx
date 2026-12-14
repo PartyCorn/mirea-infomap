@@ -11,6 +11,7 @@ import { chooseAndImport, exportToFile, importFile } from '../core/transfer';
 import { exitEditor } from '../kiosk/secret';
 import { flushSave } from '../core/persist';
 import { quitApp, isTauri } from '../core/platform';
+import { checkUpdate } from '../core/update';
 import { askConfirm } from '../core/store';
 import mireaLogo from '../assets/mirea-logo.png';
 
@@ -30,6 +31,15 @@ export function EditorApp() {
   const showWalkable = useStore((s) => s.showWalkable);
   const pickHere = useStore((s) => s.nav.pick === 'here');
   const importRef = useRef<HTMLInputElement>(null);
+
+  // один раз за сессию: тихо подсказываем, если на GitHub вышла новая версия
+  const updChecked = useRef(false);
+  useEffect(() => {
+    if (updChecked.current) return;
+    updChecked.current = true;
+    const t = window.setTimeout(() => void checkUpdate(true), 5000);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     const textual = (t: HTMLElement | null) => !!t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'color', 'button', 'file'].includes((t as HTMLInputElement).type)));

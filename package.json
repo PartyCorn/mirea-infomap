@@ -2,6 +2,7 @@
   "name": "mirea-infomap",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +11,8 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "build:win": "tauri build --bundles nsis",
-    "build:astra": "tauri build --bundles deb"
+    "build:astra": "tauri build --bundles deb",
+    "ver": "node scripts/set-version.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.1.0",

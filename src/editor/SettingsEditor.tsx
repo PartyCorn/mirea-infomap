@@ -5,6 +5,7 @@ import { Card, Num, Pick } from './forms';
 import { store, useStore, askConfirm } from '../core/store';
 import { chooseAndImport, exportToFile, importFile, newEvent } from '../core/transfer';
 import { saveTemplate } from '../core/template';
+import { appVersion, checkUpdate } from '../core/update';
 import { DEFAULT_PIN, hashPin, newSalt } from '../core/defaults';
 import { floorTitle, listPoints } from '../map/nav';
 import type { Project, Settings } from '../core/types';
@@ -19,6 +20,7 @@ export function SettingsEditor() {
   const input = useRef<HTMLInputElement>(null);
   const [a, setA] = useState('');
   const [b, setB] = useState('');
+  const [url, setUrl] = useState('');
   const pts = listPoints(project);
   const hereKey = s.here ? pts.find((p) => Math.abs(p.x - s.here!.x) < 1 && Math.abs(p.y - s.here!.y) < 1 && p.floorId === s.here!.floorId) : undefined;
   const isDefault = s.pinHash === hashPin(DEFAULT_PIN, s.pinSalt);
@@ -31,6 +33,19 @@ export function SettingsEditor() {
     setA(''); setB(''); store.toast('PIN-код изменён');
   };
 
+  /** скачать .dodmap по прямой ссылке и загрузить как обычно */
+  const loadUrl = async () => {
+    const u = url.trim();
+    if (!/^https?:\/\/\S+$/i.test(u)) { store.toast('Нужна прямая ссылка http(s) на файл .dodmap'); return; }
+    try {
+      const r = await fetch(u);
+      if (!r.ok) throw new Error(`сервер ответил ${r.status}`);
+      const blob = await r.blob();
+      await importFile(new File([blob], u.split(/[?#]/)[0].split('/').pop() || 'event.dodmap'));
+      setUrl('');
+    } catch (e) { store.toast('Не удалось загрузить по ссылке: ' + (e as Error).message); }
+  };
+
   return (
     <div className="settings">
       <Card title="Перенос на другой компьютер">
@@ -40,6 +55,12 @@ export function SettingsEditor() {
           <button className="btn" onClick={() => void chooseAndImport(input.current)}><Icon name="upload" size={18} />Загрузить из файла</button>
           <button className="btn" onClick={newEvent}><Icon name="fresh" size={18} />Начать заново</button>
           <input ref={input} type="file" hidden accept=".dodmap,.zip" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} />
+        </div>
+        <div className="f-row">
+          <label className="f"><span>Загрузить по прямой ссылке</span>
+            <input type="url" inputMode="url" placeholder="https://…/event.dodmap" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void loadUrl(); }} />
+          </label>
+          <button className="btn" onClick={() => void loadUrl()}><Icon name="link" size={18} />Загрузить</button>
         </div>
         {dataDir && <p className="muted">Файл приложения: <code>{dataDir}</code> (<b>event.dodmap</b>). Заменили его и перезапустили приложение — киоск покажет новые данные.</p>}
       </Card>
@@ -86,6 +107,11 @@ export function SettingsEditor() {
           </div>
         </Card>
       ) : <Card title="PIN-код"><p className="muted">Менять PIN можно только в обычном режиме (без флага --kiosk).</p></Card>}
+      <div className="about">
+        <span>Версия {appVersion}</span>
+        <button className="btn" onClick={() => void checkUpdate()}><Icon name="refresh-cw" size={16} />Проверить обновления</button>
+      </div>
+      <p className="credit">Андрей Курилов · 2026</p>
     </div>
   );
 }

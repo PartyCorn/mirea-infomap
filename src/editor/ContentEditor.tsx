@@ -118,13 +118,13 @@ function DirectionsEd() {
         ))}
       </Card>
       <Card title="Учебные подразделения" actions={<Add label="Подразделение" onClick={() => edit((pr) => ({ ...pr, directions: { ...pr.directions, institutes: [...pr.directions.institutes, { id: uid(), abbr: 'ИНС', title: 'Название института', color: '#0B3F8F' }] } }))} />}>
-        {dir.institutes.map((x) => (
+        {dir.institutes.map((x, i) => (
           <div className="row5" key={x.id}>
             <Text label="Сокращение" value={x.abbr} onCommit={(v) => setI(x.id, { abbr: v })} />
             <Text label="Название" value={x.title} onCommit={(v) => setI(x.id, { title: v })} />
             <label className="f"><span>Цвет</span><input type="color" value={x.color} onChange={(e) => setI(x.id, { color: e.target.value })} /></label>
             <Text label="Сайт (QR)" value={x.url ?? ''} onCommit={(v) => setI(x.id, { url: v || undefined })} />
-            <Del onClick={() => edit((pr) => ({ ...pr, directions: { ...pr.directions, institutes: pr.directions.institutes.filter((y) => y.id !== x.id) } }))} />
+            <div className="btn-row"><button className="mini" aria-label="Выше" onClick={() => edit((pr) => ({ ...pr, directions: { ...pr.directions, institutes: move(pr.directions.institutes, i, -1) } }))}><Icon name="up" size={18} /></button><Del onClick={() => edit((pr) => ({ ...pr, directions: { ...pr.directions, institutes: pr.directions.institutes.filter((y) => y.id !== x.id) } }))} /></div>
           </div>
         ))}
       </Card>

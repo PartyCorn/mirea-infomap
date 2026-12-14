@@ -19,7 +19,7 @@ export const viewApi = {
   fitRect: (_x: number, _y: number, _w: number, _h: number, _inset?: number) => {},
 };
 
-interface View { k: number; tx: number; ty: number }
+interface View { k: number; tx: number; ty: number; /** поворот карты, радианы */ a: number }
 
 /* растровые копии основы подложек: по пикселью картинки проверяем, попал ли указатель в видимую заливку */
 const alphaCache = new Map<string, HTMLCanvasElement | 'loading'>();
@@ -60,8 +60,22 @@ type Gesture =
   | { t: 'flabel'; mode: 'move' | 'rot'; id: string; s: Pt; base: { x: number; y: number; rot: number }; c: Pt; ha: number; moved: boolean }
   | { t: 'fmove'; id: string; s: Pt; base: { ox: number; oy: number }; moved: boolean }
   | { t: 'marquee'; s: Pt; add: string[] }
-  | { t: 'vpinch'; d0: number; c0: Pt; v0: View }
+  | { t: 'vpinch'; d0: number; v0: View; w0: Pt; a0: number; va0: number }
   | { t: 'ipinch'; snap: Item; d0: number; a0: number; c0: Pt };
+
+const rot = (p: Pt, a: number): Pt => ({ x: p.x * Math.cos(a) - p.y * Math.sin(a), y: p.x * Math.sin(a) + p.y * Math.cos(a) });
+
+/** экран -> мировые координаты: карта повёрнута вокруг центра экрана */
+const screenToWorld = (p: Pt, v: View, c: Pt): Pt => {
+  const r = rot({ x: p.x - c.x, y: p.y - c.y }, -v.a);
+  return { x: (r.x + c.x - v.tx) / v.k, y: (r.y + c.y - v.ty) / v.k };
+};
+
+/** сдвиг карты, при котором мировая точка wp ложится на экранную target */
+const anchorT = (wp: Pt, target: Pt, k: number, a: number, c: Pt): Pt => {
+  const r = rot({ x: target.x - c.x, y: target.y - c.y }, -a);
+  return { x: c.x + r.x - wp.x * k, y: c.y + r.y - wp.y * k };
+};
 
 const HANDLES: Array<{ kind: string; lx: number; ly: number }> = [
   { kind: 'nw', lx: -1, ly: -1 }, { kind: 'ne', lx: 1, ly: -1 }, { kind: 'se', lx: 1, ly: 1 }, { kind: 'sw', lx: -1, ly: 1 },
@@ -115,7 +129,7 @@ export function MapCanvas() {
 
   const box = useRef<HTMLDivElement>(null);
   const world = useRef<SVGGElement>(null);
-  const view = useRef<View>({ k: 1, tx: 0, ty: 0 });
+  const view = useRef<View>({ k: 1, tx: 0, ty: 0, a: 0 });
   const size = useRef({ w: 1, h: 1 });
   const [zoom, setZoom] = useState(1);
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -129,11 +143,17 @@ export function MapCanvas() {
   const hadPinch = useRef(false);
   const samples = useRef<Array<{ t: number; x: number; y: number }>>([]);
   const inertia = useRef(0);
-  const stopInertia = () => { if (inertia.current) { cancelAnimationFrame(inertia.current); inertia.current = 0; } };
+  const rotRaf = useRef(0);
+  const stopInertia = () => {
+    if (inertia.current) { cancelAnimationFrame(inertia.current); inertia.current = 0; }
+    if (rotRaf.current) { cancelAnimationFrame(rotRaf.current); rotRaf.current = 0; }
+  };
 
   const apply = useCallback(() => {
-    const v = view.current;
-    world.current?.setAttribute('transform', `translate(${v.tx} ${v.ty}) scale(${v.k})`);
+    const v = view.current, { w, h } = size.current, c = { x: w / 2, y: h / 2 };
+    world.current?.setAttribute('transform', v.a
+      ? `translate(${c.x} ${c.y}) rotate(${deg(v.a)}) translate(${-c.x} ${-c.y}) translate(${v.tx} ${v.ty}) scale(${v.k})`
+      : `translate(${v.tx} ${v.ty}) scale(${v.k})`);
     window.clearTimeout(zoomTimer.current);
     zoomTimer.current = window.setTimeout(() => setZoom(v.k), 60);
   }, []);
@@ -141,10 +161,16 @@ export function MapCanvas() {
   /** карту можно сдвигать так, чтобы любой её край дошёл до экрана; не даём только потерять её совсем */
   const constrain = useCallback(() => {
     const v = view.current, vb = bboxRef.current, { w, h } = size.current;
+    const c = { x: w / 2, y: h / 2 };
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [px, py] of [[vb.x, vb.y], [vb.x + vb.w, vb.y], [vb.x + vb.w, vb.y + vb.h], [vb.x, vb.y + vb.h]]) {
+      const s = v.a ? rot({ x: px * v.k + v.tx - c.x, y: py * v.k + v.ty - c.y }, v.a) : { x: px * v.k + v.tx - c.x, y: py * v.k + v.ty - c.y };
+      x0 = Math.min(x0, s.x + c.x); x1 = Math.max(x1, s.x + c.x); y0 = Math.min(y0, s.y + c.y); y1 = Math.max(y1, s.y + c.y);
+    }
     const m = Math.min(140, Math.min(w, h) * 0.25);
-    const x0 = vb.x * v.k + v.tx, x1 = (vb.x + vb.w) * v.k + v.tx, y0 = vb.y * v.k + v.ty, y1 = (vb.y + vb.h) * v.k + v.ty;
-    if (x1 < m) v.tx += m - x1; else if (x0 > w - m) v.tx -= x0 - (w - m);
-    if (y1 < m) v.ty += m - y1; else if (y0 > h - m) v.ty -= y0 - (h - m);
+    const push = (dx: number, dy: number) => { const r = v.a ? rot({ x: dx, y: dy }, -v.a) : { x: dx, y: dy }; v.tx += r.x; v.ty += r.y; };
+    if (x1 < m) push(m - x1, 0); else if (x0 > w - m) push(-(x0 - (w - m)), 0);
+    if (y1 < m) push(0, m - y1); else if (y0 > h - m) push(0, -(y0 - (h - m)));
   }, []);
 
   /** поля под плавающие элементы киоска (шапка, этажи, нижние кнопки) */
@@ -161,7 +187,7 @@ export function MapCanvas() {
     const k = Math.min(aw / vb.w, ah / vb.h) * 0.96;
     fitK.current = k;
     touched.current = false;
-    view.current = { k, tx: p.l + (aw - vb.w * k) / 2 - vb.x * k, ty: p.t + (ah - vb.h * k) / 2 - vb.y * k };
+    view.current = { k, tx: p.l + (aw - vb.w * k) / 2 - vb.x * k, ty: p.t + (ah - vb.h * k) / 2 - vb.y * k, a: 0 };
     apply();
   }, [apply]);
 
@@ -169,8 +195,9 @@ export function MapCanvas() {
     stopInertia();
     const v = view.current;
     const k = clamp(v.k * f, fitK.current * 0.4, fitK.current * 14);
-    const wx = (c.x - v.tx) / v.k, wy = (c.y - v.ty) / v.k;
-    view.current = { k, tx: c.x - wx * k, ty: c.y - wy * k };
+    const ctr = { x: size.current.w / 2, y: size.current.h / 2 };
+    const t = anchorT(screenToWorld(c, v, ctr), c, k, v.a, ctr);
+    view.current = { k, tx: t.x, ty: t.y, a: v.a };
     constrain();
     touched.current = true;
     apply();
@@ -198,6 +225,10 @@ export function MapCanvas() {
   useEffect(() => { fit(); store.set({ selection: [], placeSel: null }); }, [floorId]); // eslint-disable-line react-hooks/exhaustive-deps
   const resetTick = useStore((s) => s.resetTick);
   useEffect(() => { fit(); }, [resetTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** в редакторе карта всегда прямо: поворот нужен только для просмотра */
+  useEffect(() => {
+    if (mode === 'edit' && view.current.a) { stopInertia(); view.current = { ...view.current, a: 0 }; apply(); }
+  }, [mode, apply]);
 
   /** общая точка -> этаж и локальные координаты */
   const floorAt = (gx: number, gy: number): { floorId: string; x: number; y: number } | null => {
@@ -210,9 +241,9 @@ export function MapCanvas() {
   useEffect(() => {
     viewApi.fit = fit;
     viewApi.zoom = (f) => zoomAt(f, { x: size.current.w / 2, y: size.current.h / 2 });
-    viewApi.center = () => ({ x: (size.current.w / 2 - view.current.tx) / view.current.k, y: (size.current.h / 2 - view.current.ty) / view.current.k });
+    viewApi.center = () => toW({ x: size.current.w / 2, y: size.current.h / 2 });
     viewApi.centerLocal = () => {
-      const c = { x: (size.current.w / 2 - view.current.tx) / view.current.k, y: (size.current.h / 2 - view.current.ty) / view.current.k };
+      const c = toW({ x: size.current.w / 2, y: size.current.h / 2 });
       const at = floorAt(c.x, c.y);
       if (at) return at;
       const f = floorsRef.current.find((q) => q.id === 'floor-1') ?? floorsRef.current[0];
@@ -224,7 +255,9 @@ export function MapCanvas() {
       const { w: W0, h: H0 } = size.current, p = pad();
       const W = Math.max(200, W0 - inset - p.l - p.r), H = Math.max(200, H0 - p.t - p.b);
       const k = clamp(Math.min(W / Math.max(w, 260), H / Math.max(h, 260)) * 0.62, fitK.current * 0.4, fitK.current * 14);
-      view.current = { k, tx: inset + p.l + W / 2 - (x + w / 2) * k, ty: p.t + H / 2 - (y + h / 2) * k };
+      const ctr = { x: W0 / 2, y: H0 / 2 };
+      const t = anchorT({ x: x + w / 2, y: y + h / 2 }, { x: inset + p.l + W / 2, y: p.t + H / 2 }, k, view.current.a, ctr);
+      view.current = { k, tx: t.x, ty: t.y, a: view.current.a };
       touched.current = true;
       constrain(); apply();
     };
@@ -261,7 +294,7 @@ export function MapCanvas() {
     const r = box.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  const toW = (p: Pt): Pt => ({ x: (p.x - view.current.tx) / view.current.k, y: (p.y - view.current.ty) / view.current.k });
+  const toW = (p: Pt): Pt => screenToWorld(p, view.current, { x: size.current.w / 2, y: size.current.h / 2 });
   const itemById = (id: string) => store.state.project.items.find((i) => i.id === id)!;
   const localOf = (it: Item, w: Pt) => { const o = offOf(it.floorId); return toLocal(it, w.x - o.x, w.y - o.y); };
   /** подпись этажа: текущее положение (или умолчание), смещение этажа и угол ручки вращения */
@@ -343,11 +376,27 @@ export function MapCanvas() {
     gest.current = { t: 'pan', s: { x: p.x, y: p.y }, tx0: v.tx, ty0: v.ty, moved: false, tapItem: p.downKind === 'item' ? p.down : null };
   };
 
+  /** почти ровно (≤6°) — вернуть к ближайшим 90°, чтобы карта «держалась» прямо */
+  const snapRot = () => {
+    const q = Math.PI / 2, v = view.current;
+    const target = Math.round(v.a / q) * q;
+    if (Math.abs(v.a - target) > 0.11) return;
+    const from = v.a, t0 = performance.now();
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / 180), e = 1 - (1 - p) ** 3;
+      view.current = { ...view.current, a: from + (target - from) * e };
+      apply();
+      rotRaf.current = p < 1 ? requestAnimationFrame(step) : 0;
+    };
+    rotRaf.current = requestAnimationFrame(step);
+  };
+
   const endGesture = () => {
     flush();
     const g = gest.current;
     if (g && (g.t === 'drag' || g.t === 'handle' || g.t === 'ipinch' || g.t === 'flabel' || g.t === 'fmove')) store.endGesture();
     if (g && g.t === 'marquee') setMarquee(null);
+    if (g && g.t === 'vpinch') snapRot();
     gest.current = null;
   };
 
@@ -376,7 +425,7 @@ export function MapCanvas() {
       if (st.mode === 'edit' && onSel) {
         store.beginGesture();
         gest.current = { t: 'ipinch', snap: itemById(sel!), d0, a0: Math.atan2(b.y - a.y, b.x - a.x), c0: toW(c0) };
-      } else gest.current = { t: 'vpinch', d0, c0, v0: { ...view.current } };
+      } else gest.current = { t: 'vpinch', d0, v0: { ...view.current }, w0: toW(c0), a0: Math.atan2(b.y - a.y, b.x - a.x), va0: view.current.a };
     }
   };
 
@@ -442,8 +491,16 @@ export function MapCanvas() {
       if (!b) return;
       const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       const k = clamp(g.v0.k * (d / g.d0), fitK.current * 0.4, fitK.current * 14);
-      const wx = (g.c0.x - g.v0.tx) / g.v0.k, wy = (g.c0.y - g.v0.ty) / g.v0.k;
-      view.current = { k, tx: c.x - wx * k, ty: c.y - wy * k };
+      // поворот только в просмотре и через мёртвую зону: обычный зум пальцами карту не раскручивает
+      let ang = g.va0;
+      if (mode === 'view') {
+        const raw = normAngle(deg(Math.atan2(b.y - a.y, b.x - a.x) - g.a0));
+        const DEAD = 10;
+        if (Math.abs(raw) > DEAD) ang = g.va0 + (Math.sign(raw) * (Math.abs(raw) - DEAD) * 0.75 * Math.PI) / 180;
+      }
+      const ctr = { x: size.current.w / 2, y: size.current.h / 2 };
+      const t = anchorT(g.w0, c, k, ang, ctr);
+      view.current = { k, tx: t.x, ty: t.y, a: ang };
       touched.current = true; constrain(); apply();
     } else if (g.t === 'ipinch') {
       const [a, b] = Array.from(ptrs.current.values());
@@ -525,7 +582,8 @@ export function MapCanvas() {
           const step = (t: number) => {
             const dtm = Math.min(40, t - prevT); prevT = t;
             const f = Math.exp(-dtm / 85);
-            view.current = { ...view.current, tx: view.current.tx + (vx / 1000) * 85 * (1 - f), ty: view.current.ty + (vy / 1000) * 85 * (1 - f) };
+            const d = rot({ x: (vx / 1000) * 85 * (1 - f), y: (vy / 1000) * 85 * (1 - f) }, -view.current.a);
+            view.current = { ...view.current, tx: view.current.tx + d.x, ty: view.current.ty + d.y };
             vx *= f; vy *= f;
             constrain(); apply();
             inertia.current = Math.hypot(vx, vy) > 25 ? requestAnimationFrame(step) : 0;
