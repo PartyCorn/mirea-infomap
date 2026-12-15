@@ -1,4 +1,5 @@
 import { store } from '../core/store';
+import { noteCard, noteRoute } from '../core/stats';
 import { floorTitle, matchPoints, nearestRoute, pointFromItem, resolveRef, type NavPoint } from '../map/nav';
 import { viewApi } from '../map/MapCanvas';
 import { focusRoute } from '../map/routing';
@@ -25,6 +26,7 @@ export function showPoint(pt: NavPoint) {
 export function routeTo(pt: NavPoint) {
   const nav = store.state.nav;
   store.set({ nav: { ...nav, open: true, to: pt, from: nav.from ?? herePoint() }, selection: [], placeSel: null });
+  noteRoute(pt.title);
 }
 
 export function routeFrom(pt: NavPoint) {
@@ -39,6 +41,7 @@ export function openEvent(id: string) {
   const p = store.state.project;
   const ev = p.schedule.find((e) => e.id === id);
   store.patchUi({ eventId: id, partnerId: null, panelOpen: true, tab: 'program' });
+  noteCard(ev?.title ?? '');
   const loc = ev ? resolveRef(p, ev.locationId) : null;
   if (loc) showPoint(loc);
 }
@@ -52,6 +55,7 @@ export function routeToEvent(id: string) {
 
 export function openPartner(pt: Partner) {
   store.patchUi({ partnerId: pt.id, eventId: null, panelOpen: true, tab: 'career' });
+  noteCard(pt.name);
   const loc = pt.itemId ? resolveRef(store.state.project, pt.itemId) : null;
   if (loc) showPoint(loc);
 }
@@ -77,6 +81,7 @@ function goNearby(targets: NavPoint[], label: string): boolean {
   if (!best) { store.toast(`«${label}» поблизости не найдено`); return false; }
   store.set({ nav: { ...store.state.nav, open: true, from, to: best.to, route: best, error: null }, selection: [], placeSel: null });
   focusRoute(best, best.legs[0]?.floorId ?? best.from.floorId);
+  noteRoute(best.to.title);
   return true;
 }
 

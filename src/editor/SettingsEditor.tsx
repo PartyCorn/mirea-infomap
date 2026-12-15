@@ -3,6 +3,7 @@ import { Icon } from '../ui/Icon';
 import { SimBar } from '../ui/SimBar';
 import { Card, Num, Pick } from './forms';
 import { store, useStore } from '../core/store';
+import { getStats, topOf } from '../core/stats';
 import { chooseAndImport, exportToFile, importFile, newEvent } from '../core/transfer';
 import { appVersion, checkUpdate } from '../core/update';
 import { DEFAULT_PIN, hashPin, newSalt } from '../core/defaults';
@@ -23,6 +24,9 @@ export function SettingsEditor() {
   const pts = listPoints(project);
   const hereKey = s.here ? pts.find((p) => Math.abs(p.x - s.here!.x) < 1 && Math.abs(p.y - s.here!.y) < 1 && p.floorId === s.here!.floorId) : undefined;
   const isDefault = s.pinHash === hashPin(DEFAULT_PIN, s.pinSalt);
+  const st = getStats();
+  /** топ строк списка в одну строку: «Название ×3, Название» */
+  const topLine = (list: string[]) => topOf(list, 6).map(([t, c]) => (c > 1 ? `${t} ×${c}` : t)).join(', ');
 
   const savePin = () => {
     if (!/^\d{4,8}$/.test(a)) { store.toast('PIN: от 4 до 8 цифр'); return; }
@@ -80,6 +84,23 @@ export function SettingsEditor() {
           <button className="btn" disabled={!s.here} onClick={() => up({ here: null })}><Icon name="close" size={18} />Убрать</button>
         </div>
         <p className="muted">Запуск киоска: <code>mirea-infomap --kiosk</code>. Секретный вход в редактор: 3 касания логотипа, затем 3 касания часов, затем PIN-код.</p>
+      </Card>
+
+      <Card title="Аналитика киоска">
+        <p className="muted">Только режим <code>--kiosk</code> и только текущий запуск приложения — после перезапуска счёт начинается заново.</p>
+        <div className="stat-score">
+          <b>{st.uses}</b>
+          <span>использований<br />с момента запуска в {new Date(st.startedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+        <div className="stat-tot">
+          <span><b>{st.taps}</b> касаний</span>
+          <span><b>{st.routes}</b> маршрутов</span>
+          <span><b>{st.views}</b> открытых карточек</span>
+          <span><b>{st.qr}</b> QR-кодов</span>
+        </div>
+        {st.log.qr.length > 0 && <p className="stat-line"><b>Чаще всего по QR:</b> {topLine(st.log.qr)}</p>}
+        {st.log.routes.length > 0 && <p className="stat-line"><b>Маршруты:</b> {topLine(st.log.routes)}</p>}
+        {st.log.views.length > 0 && <p className="stat-line"><b>Карточки:</b> {topLine(st.log.views)}</p>}
       </Card>
 
       {!kiosk ? (

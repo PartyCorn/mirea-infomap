@@ -1,4 +1,5 @@
 import { store } from '../core/store';
+import { noteEditorEnter } from '../core/stats';
 
 /** секретная последовательность касаний: логотип ×3, затем часы ×3 (пауза между касаниями не более 2 с) */
 const SEQ = ['logo', 'logo', 'logo', 'clock', 'clock', 'clock'] as const;
@@ -15,7 +16,9 @@ export function secretTap(token: 'logo' | 'clock') {
 }
 
 export function enterEditor() {
-  store.set({ mode: 'edit', selection: [], placeSel: null, ui: { ...store.state.ui, modal: null } });
+  noteEditorEnter();
+  store.resetKiosk();
+  store.set({ mode: 'edit' });
 }
 
 export function exitEditor() {

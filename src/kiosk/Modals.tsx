@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { Qr } from '../ui/Qr';
 import { SearchBox } from '../ui/SearchBox';
 import { store, useStore } from '../core/store';
+import { noteQr } from '../core/stats';
 import { fold } from '../core/search';
 import { floorTitle, listPoints, type NavPoint } from '../map/nav';
 import { herePoint } from './actions';
@@ -11,6 +12,8 @@ const bare = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const close = () => store.openModal(null);
 
 export function QrModal({ title, url }: { title: string; url: string }) {
+  // засчитываем открытие и каждую смену ссылки в уже открытом попапе
+  useEffect(() => { noteQr(title || url); }, [title, url]);
   return (
     <div className="modal-back kiosk-modal corner" onClick={close}>
       <div className="k-qr-mini" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>

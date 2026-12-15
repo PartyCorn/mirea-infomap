@@ -10,6 +10,7 @@ import { Picker, QrModal } from './Modals';
 import { PinPad } from './PinPad';
 import { enterEditor } from './secret';
 import { fmtMin, useClock } from '../core/time';
+import { noteIdleReset, noteTap } from '../core/stats';
 
 function BottomBar() {
   const links = useStore((s) => s.project.links);
@@ -31,7 +32,7 @@ function useIdleReset() {
   useEffect(() => {
     if (!idle || idle < 5) return;
     let t = 0;
-    const arm = () => { window.clearTimeout(t); t = window.setTimeout(() => { store.resetKiosk(); store.toast('Возвращено в исходное состояние из-за неактивности'); }, idle * 1000); };
+    const arm = () => { window.clearTimeout(t); t = window.setTimeout(() => { noteIdleReset(); store.resetKiosk(); store.toast('Возвращено в исходное состояние из-за неактивности'); }, idle * 1000); };
     const evs = ['pointerdown', 'pointermove', 'keydown', 'wheel'] as const;
     evs.forEach((e) => window.addEventListener(e, arm, { passive: true }));
     arm();
@@ -44,6 +45,12 @@ export function KioskApp() {
   const kiosk = useStore((s) => s.kiosk);
   const hasCard = useStore((s) => s.selection.length > 0 || !!s.placeSel);
   useIdleReset();
+  useEffect(() => {
+    if (!kiosk) return;
+    const tap = () => noteTap();
+    window.addEventListener('pointerdown', tap, { passive: true });
+    return () => window.removeEventListener('pointerdown', tap);
+  }, [kiosk]);
   useEffect(() => {
     const root = document.documentElement;
     // масштаб от длинной стороны: на вертикальном экране такой же, как на горизонтальном того же физического размера
