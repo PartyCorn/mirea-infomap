@@ -53,6 +53,27 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: npm ci
       - run: npm run ${{ matrix.script }}
+      - name: Портативная сборка (zip)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ver = $env:GITHUB_REF_NAME.TrimStart('v')
+          $stage = "portable"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item "src-tauri/target/release/*.exe" $stage
+          Copy-Item "src-tauri/target/release/*.dll" $stage -ErrorAction SilentlyContinue
+          @"
+          MIREA InfoMap — портативная версия, установка не нужна.
+
+          Запуск:
+            MIREA InfoMap.exe — обычный режим (редактор)
+            MIREA InfoMap.exe --kiosk — полноэкранный режим киоска
+            MIREA InfoMap.exe --data <папка> — хранить event.dodmap и шаблоны в указанной папке (например --data .\data)
+
+          По умолчанию данные лежат в %APPDATA%\ru.mirea.infomap.
+          Требуется WebView2 Runtime (предустановлен в Windows 10/11).
+          "@ | Set-Content "$stage\ПОРТАТИВНО.txt" -Encoding UTF8
+          Compress-Archive -Path "$stage\*" -DestinationPath "src-tauri/target/release/MIREA-InfoMap-$ver-portable.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-${{ matrix.os }}
@@ -60,6 +81,7 @@ jobs:
             src-tauri/target/release/bundle/**/*.deb
             src-tauri/target/release/bundle/**/*.exe
             src-tauri/target/release/bundle/**/*.msi
+            src-tauri/target/release/*.zip
           if-no-files-found: error
 
   publish:
